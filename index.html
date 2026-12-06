@@ -130,7 +130,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <div class="r-title" id="rTitle">あいたっ…</div>
     <div class="r-km"><span id="rKm">0</span><small>km</small></div>
     <div class="r-row" id="rArea">梅田 上空で力つきた</div>
-    <div class="r-row"><span class="coin">S</span> サトコイン +<span id="rCoin">0</span><span id="rBonus"></span>（所持 <span id="rTotal">0</span>）</div>
+    <div class="r-row"><span class="coin">S</span> SatoCoin +<span id="rCoin">0</span><span id="rBonus"></span>（所持 <span id="rTotal">0</span>）</div>
     <div class="r-row">ベスト <span id="rBest">0</span>km<span id="rNew" class="new">NEW!</span></div>
     <div class="r-line" id="rLine">「もう一回いこっか！」</div>
     <div class="nm-row" id="nmRow"><input id="nmIn" maxlength="12" placeholder="ランキング用の名前" autocomplete="nickname"><button class="mini" id="nmSave">登録</button></div>
@@ -172,7 +172,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
       <p><b>千鳥足ボーナス</b>：ベロベロの8秒をノーミスで乗り切ると +30コイン。</p>
       <p><b>シメのラーメン</b>：ベロベロ中にラーメンを1杯取ると、一気に酔いがさめて<b>そのままフィーバー直行！</b> ラーメン3杯を集めるよりずっと早い裏ルート。</p>
       <h3>コインときせかえ</h3>
-      <p>集めたサトコインで羽・衣装・小物が買えるよ。衣装と小物はコインボーナス付き（合計で最大+30%）。</p>
+      <p>集めたSatoCoinで羽・衣装・小物が買えるよ。衣装と小物はコインボーナス付き（合計で最大+30%）。</p>
       <h3>今週のコース</h3>
       <p>月曜0時に切り替わる、全員同じコース。結果画面の「スコアをコピー」で記録を貼ってね。</p>
       <p style="font-size:.85em;color:#8a6bb8;margin-top:1em">BGM：MusMus</p>
@@ -1225,7 +1225,7 @@ function actItem(cat,it){
   AU.init();
   const key=cat+':'+it.id;
   if(!SAVE.owned[key]){
-    if(SAVE.coins<it.price){toast('サトコインが足りないよ');return;}
+    if(SAVE.coins<it.price){toast('SatoCoinが足りないよ');return;}
     SAVE.coins-=it.price;SAVE.owned[key]=1;sfx('aura');toast(it.name+'をゲット！');
     if(!(cat==='acc'&&SAVE.eq.acc.length>=2))equip(cat,it.id);
   }else{
@@ -1279,7 +1279,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207010020';
+const BUILD='20261207011440';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
