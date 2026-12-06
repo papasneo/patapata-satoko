@@ -84,6 +84,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .hw-t{width:100%;border-collapse:collapse;margin:.3em 0}
 .hw-t th{white-space:nowrap;background:#f3ecff;color:#6b45b0;padding:.4em .5em;text-align:left;vertical-align:top;border-bottom:.1em solid #fff}
 .hw-t td{padding:.4em .5em;border-bottom:.1em solid #f0e8fb}
+#first{justify-content:center;background:rgba(40,20,70,.35)}
 #rank{justify-content:center;background:rgba(40,20,70,.35)}
 .rk-card{max-height:100%}
 .rk-sub{font-size:.75em;color:#8a6bb8;font-weight:700}
@@ -188,6 +189,16 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <div class="rk-me" id="rkMe"></div>
     <div class="nm-row" id="rkNameRow"><input id="rkNameIn" maxlength="12" placeholder="ランキング用の名前"><button class="mini" id="rkNameSave">保存</button></div>
     <div class="row2"><button class="btn ghost" id="bRkName">名前を変える</button><button class="btn" id="bRkClose">もどる</button></div>
+  </div>
+</div>
+<div id="first" class="screen">
+  <div class="card">
+    <div class="r-title">ようこそ！</div>
+    <div class="r-line">「はじめまして！ よし、まずは名前を教えて？」</div>
+    <div style="font-size:.85em;font-weight:700">ランキングに載る名前だよ（12文字まで・あとで変えられる）</div>
+    <div class="nm-row" style="display:flex"><input id="firstIn" maxlength="12" placeholder="なまえ" autocomplete="nickname"></div>
+    <button class="btn big" id="firstOk">これでいく！</button>
+    <button class="btn ghost" id="firstSkip" style="font-size:.8em;min-width:0">あとで</button>
   </div>
 </div>
 <div id="closet" class="screen">
@@ -504,7 +515,7 @@ function update(dt){
     if(G.goalT>GOAL_T){state='play';G.inv=1.2;say('このまま延長戦いこっか！');}
   }else{
     let acc=G.hold?-1250:950;
-    if(G.drunk===3)acc+=Math.sin(G.t*2.7)*1500+Math.sin(G.t*7.3)*600; // 千鳥足
+    if(G.drunk===3)acc+=Math.sin(G.t*2.2)*480+Math.sin(G.t*5.9)*160; // 千鳥足（ふらつくけど、ちゃんと操作は効く強さ）
     G.vy=clamp(G.vy+acc*dt,-380,420);
     G.y+=G.vy*dt;
     if(G.y<40){G.y=40;if(G.vy<0)G.vy=0;}
@@ -1066,7 +1077,7 @@ function render(){
   ctx.setTransform(SCALE*DPR,0,0,SCALE*DPR,0,0);
   ctx.save();
   if(G.shake>0){const m=G.shake*14;ctx.translate((Math.random()-0.5)*m,(Math.random()-0.5)*m);}
-  if(G.drunk===3&&state==='play'){ctx.translate(W/2,H/2);ctx.rotate(Math.sin(G.t*1.6)*0.035);ctx.scale(1.04,1.04);ctx.translate(-W/2+Math.sin(G.t*1.1)*6,-H/2);}
+  if(G.drunk===3&&state==='play'){ctx.translate(W/2,H/2);ctx.rotate(Math.sin(G.t*1.6)*0.02);ctx.scale(1.03,1.03);ctx.translate(-W/2+Math.sin(G.t*1.1)*6,-H/2);}
   if(state==='title'&&ok('title_bg'))coverImg(IMG.title_bg,1,0,0);else drawBG();
   if(G.wind>0&&state!=='title'&&state!=='closet'){ // 風の線
     ctx.strokeStyle='rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();
@@ -1089,7 +1100,7 @@ function render(){
 }
 
 // ===== 画面遷移 =====
-function show(id){for(const s of ['title','result','pause','closet','how','rank'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
+function show(id){for(const s of ['title','result','pause','closet','how','rank','first'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
 function refreshTitle(){
   const wid=weekId();if(SAVE.weekId!==wid){SAVE.weekId=wid;SAVE.weekBest=0;store();}
   $('tBest').textContent=SAVE.best.toLocaleString();$('tWeek').textContent=SAVE.weekBest.toLocaleString();$('tCoin').textContent=SAVE.coins.toLocaleString();
@@ -1268,7 +1279,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207005337';
+const BUILD='20261207010020';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
@@ -1288,6 +1299,9 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});}catch(e){}
 // ===== ループ =====
 showTitle();
+if(!SAVE.name&&!SAVE.nameSkipped)show('first'); // 初回は名前登録から
+$('firstOk').addEventListener('click',()=>{AU.init();if(saveName($('firstIn').value))showTitle();});
+$('firstSkip').addEventListener('click',()=>{AU.init();SAVE.nameSkipped=1;store();showTitle();});
 let last=performance.now();
 function bgmTarget(){
   if(state==='title'||state==='closet'||state==='result')return 0.7;
