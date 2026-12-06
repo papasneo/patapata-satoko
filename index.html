@@ -115,7 +115,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .nm-row .mini{width:auto;padding:.4em 1em}
 .upd{position:absolute;left:.7em;right:3.6em;top:.85em;z-index:7;font:inherit;font-size:.74em;font-weight:800;border:none;border-radius:99em;padding:.6em 1.1em;background:#ff7ab8;color:#fff;box-shadow:0 .25em 0 #c94a8a,0 .4em 1em rgba(120,30,80,.35);white-space:nowrap;cursor:pointer}
 .upd b{background:#fff;color:#c2407e;border-radius:99em;padding:.15em .6em;margin-left:.2em}
-#toast{position:absolute;left:50%;top:30%;max-width:92%;text-align:center;transform:translateX(-50%);background:rgba(60,30,100,.92);color:#fff;padding:.5em 1.1em;border-radius:99em;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;white-space:nowrap}
+#toast{position:absolute;left:50%;top:30%;max-width:92%;text-align:center;transform:translateX(-50%);background:rgba(60,30,100,.92);color:#fff;padding:.5em 1.1em;border-radius:99em;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;white-space:normal;border-radius:1.2em}
 </style>
 </head>
 <body>
@@ -204,7 +204,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
         <dt>小物（お助け系・2つまで）</dt><dd>スタートダッシュ無敵、コイン磁石、ほろよい長持ち、すき間が広い、どんぶりで復活</dd>
       </dl>
       <h3>カード</h3>
-      <p>宝箱カラスから出るレアカード。持っているだけで効いて、同じカードが出るとLvアップ（最大Lv3）。</p>
+      <p>宝箱カラスから出るレアカード。<b>4枚までセット</b>できて、セットしたカードの効果が効くよ。同じカードが出るとLvアップ（最大Lv3）。</p>
       <p>強化しながら、すこしずつオーロラに近づこう！ 装備とカードの効果は「とぶ！」で効いて、<b>今週のコースは全員同じ条件</b>（効果なし）だよ。</p>
       <h3>コインときせかえ</h3>
       <p>集めたSatoCoinで、羽・衣装・小物を買ったり強化したりできるよ。</p>
@@ -389,6 +389,8 @@ const CARDS=[
   {id:'luck',name:'しあわせの湯気',r:'SR',b:[['saveChance',0.06]],ico:'ico_donburi'}];
 const CARD_MAX=3, RARITY={N:{w:60,col:'#9ab6d6',nm:'ノーマル'},R:{w:30,col:'#f0b93a',nm:'レア'},SR:{w:10,col:'#ff6fd0',nm:'スーパーレア'}};
 SAVE.lv=SAVE.lv||{};SAVE.cards=SAVE.cards||{};
+const CARD_SLOTS=4;
+if(!SAVE.cardSet)SAVE.cardSet=Object.keys(SAVE.cards).slice(0,CARD_SLOTS); // セットしたカードだけ効く（4枚まで）
 if(SAVE.up){ // 旧「強化」タブの払い戻し
   const OLD={barrier:[500],ramen:[1500],dai:[200,400,800],magnet:[300,600,1200],horo:[300,600]};let back=0;
   for(const k in SAVE.up)for(let i=0;i<(SAVE.up[k]||0);i++)back+=(OLD[k]||[])[i]||0;
@@ -400,7 +402,7 @@ function buffs(){ // いま効いている効果の合計
   const add=(list,lv)=>{for(const [k,v] of list)B[k]=(B[k]||0)+v*lv;};
   const keys=['wing:'+SAVE.eq.wing,'outfit:'+SAVE.eq.outfit].concat(SAVE.eq.acc.map(a=>'acc:'+a));
   for(const k of keys)if(ITEM_BUFF[k]&&SAVE.owned[k])add(ITEM_BUFF[k],itemLv(k));
-  for(const c of CARDS)if(SAVE.cards[c.id])add(c.b,SAVE.cards[c.id]);
+  for(const c of CARDS)if(SAVE.cards[c.id]&&SAVE.cardSet.includes(c.id))add(c.b,SAVE.cards[c.id]);
   if(B.revive)B.revive=Math.ceil(B.revive);
   for(const k of ['grav','drunkWob','gustV','gustH'])if(B[k])B[k]=Math.min(k==='grav'?0.4:1,B[k]);
   return B;
@@ -608,7 +610,7 @@ function drawCard(){
   let tot=0;for(const c of CARDS)tot+=RARITY[c.r].w/CARDS.filter(x=>x.r===c.r).length;
   let r=Math.random()*tot,pick=CARDS[0];for(const c of CARDS){r-=RARITY[c.r].w/CARDS.filter(x=>x.r===c.r).length;if(r<=0){pick=c;break;}}
   const cur=SAVE.cards[pick.id]||0;if(cur>=CARD_MAX)return Object.assign({max:true},pick);
-  SAVE.cards[pick.id]=cur+1;store();return Object.assign({lv:cur+1},pick);
+  SAVE.cards[pick.id]=cur+1;if(!cur&&SAVE.cardSet.length<CARD_SLOTS)SAVE.cardSet.push(pick.id);store();return Object.assign({lv:cur+1},pick);
 }
 function smash(o,ox){ms('smash');o.fly={t:0};G.coins+=2;popText(ox+o.w/2,G.y-10,'ドーン！','#ffe680');sfx('smash');burst(ox+o.w/2,G.y+10,'#ffd6ff',20,320);G.shake=0.2;}
 
@@ -1454,7 +1456,7 @@ function renderCloset(){
   const g=$('cGrid');g.textContent='';
   if(clTab==='card'){
     const own=CARDS.filter(c=>SAVE.cards[c.id]).length;
-    $('cBonus').textContent='カード '+own+'/'+CARDS.length+'枚　宝箱カラスから出る。持っているだけで効く（同じカードでLvアップ）';
+    $('cBonus').textContent='セット中 '+SAVE.cardSet.length+'/'+CARD_SLOTS+'枚（効くのはセットしたカードだけ）　図鑑 '+own+'/'+CARDS.length;
     for(const c of CARDS){
       const lv=SAVE.cards[c.id]||0,d=document.createElement('div');d.className='it card-it'+(lv?' eq':'');d.style.borderColor=lv?RARITY[c.r].col:'';
       const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');
@@ -1466,6 +1468,10 @@ function renderCloset(){
       d.appendChild(cv);
       const nm=document.createElement('div');nm.className='nm';nm.textContent=lv?c.name:'？？？';d.appendChild(nm);
       const ef=document.createElement('div');ef.className='ef';ef.textContent=lv?buffText(c.b,lv)+'（Lv'+lv+'/'+CARD_MAX+'）':RARITY[c.r].nm;d.appendChild(ef);
+      if(lv){const on=SAVE.cardSet.includes(c.id),b=document.createElement('button');b.className=on?'mini on':'mini';b.textContent=on?'セット中':'セットする';
+        if(on)d.classList.add('eq');else d.classList.remove('eq');
+        b.addEventListener('click',()=>{AU.init();if(on)SAVE.cardSet=SAVE.cardSet.filter(x=>x!==c.id);else{if(SAVE.cardSet.length>=CARD_SLOTS){toast('カードは4枚まで。どれかはずしてね');return;}SAVE.cardSet.push(c.id);}sfx('coin');store();renderCloset();});
+        d.appendChild(b);}
       g.appendChild(d);
     }
     return;
@@ -1554,7 +1560,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207020309';
+const BUILD='20261207021712';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
