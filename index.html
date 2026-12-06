@@ -99,6 +99,8 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .nm-row{display:none;gap:.4em;width:100%}
 .nm-row input{flex:1;min-width:0;font:inherit;font-size:16px;padding:.5em .8em;border-radius:99em;border:.12em solid #c8b2f2;-webkit-user-select:text;user-select:text}
 .nm-row .mini{width:auto;padding:.4em 1em}
+.upd{position:absolute;left:.7em;right:3.6em;top:.85em;z-index:7;font:inherit;font-size:.74em;font-weight:800;border:none;border-radius:99em;padding:.6em 1.1em;background:#ff7ab8;color:#fff;box-shadow:0 .25em 0 #c94a8a,0 .4em 1em rgba(120,30,80,.35);white-space:nowrap;cursor:pointer}
+.upd b{background:#fff;color:#c2407e;border-radius:99em;padding:.15em .6em;margin-left:.2em}
 #toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:rgba(60,30,100,.92);color:#fff;padding:.5em 1.1em;border-radius:99em;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;white-space:nowrap}
 </style>
 </head>
@@ -195,6 +197,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <button class="btn ghost" id="bCloseCloset">もどる</button>
   </div>
 </div>
+<button id="updBtn" class="upd" style="display:none">新しいバージョンがあります　<b>更新する</b></button>
 <div id="toast"></div>
 </div></div>
 
@@ -1066,7 +1069,7 @@ function render(){
 }
 
 // ===== 画面遷移 =====
-function show(id){for(const s of ['title','result','pause','closet','how','rank'])$(s).classList.toggle('show',s===id);}
+function show(id){for(const s of ['title','result','pause','closet','how','rank'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
 function refreshTitle(){
   const wid=weekId();if(SAVE.weekId!==wid){SAVE.weekId=wid;SAVE.weekBest=0;store();}
   $('tBest').textContent=SAVE.best.toLocaleString();$('tWeek').textContent=SAVE.weekBest.toLocaleString();$('tCoin').textContent=SAVE.coins.toLocaleString();
@@ -1243,6 +1246,23 @@ document.addEventListener('visibilitychange',()=>{
   }else if(AU.ctx)AU.ctx.resume().catch(()=>{});
 });
 
+// ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
+const BUILD='20261207002824';
+let updReady=false;
+function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
+async function checkUpdate(){
+  if(location.protocol!=='https:')return;
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const d=await r.json();
+    if(d&&d.v&&d.v!==BUILD){updReady=true;syncUpd();}}catch(e){}
+}
+$('updBtn').addEventListener('click',async()=>{
+  $('updBtn').textContent='更新中…';
+  try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.filter(k=>k.startsWith('pps-')).map(k=>caches.delete(k)));}}catch(e){}
+  try{const rg=await navigator.serviceWorker?.getRegistration();if(rg)await rg.update();}catch(e){}
+  location.reload();
+});
+checkUpdate();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
 // ===== アプリ化（ホーム画面に追加したとき用） =====
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});}catch(e){}
 // ===== ループ =====
