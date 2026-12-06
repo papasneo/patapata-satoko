@@ -21,6 +21,7 @@
    LAYOUT: 縦画面いっぱいのキャンバス、上にHUD、メニューは下寄せ */
 :root{--purple:#9b6ee0;--purple-d:#6b45b0;--ink:#4a3a5e}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+input{-webkit-user-select:text;user-select:text}
 html,body{width:100%;height:100%;overflow:hidden;background:#2a2140;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi Maru","M PLUS Rounded 1c","Rounded Mplus 1c","Yu Gothic UI","Meiryo",sans-serif;color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -71,7 +72,8 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .mini{font:inherit;font-weight:800;border:none;border-radius:99em;padding:.4em .5em;width:100%;font-size:.72em;color:#fff;background:#8a5fd8;cursor:pointer;min-height:2.4em}
 .mini.buy{background:#ff7ab8}.mini.off{background:#c9bfdc}.mini.on{background:#fff;color:#c2407e;border:.12em solid #ff7ab8}
 .row2{display:flex;gap:.5em;width:100%;justify-content:center}
-.row2 .btn{min-width:0;flex:1}
+.row2 .btn{min-width:0;flex:1;white-space:nowrap;font-size:.9em;padding:.7em .3em}
+.tab{white-space:nowrap}
 #how{justify-content:center;background:rgba(40,20,70,.35)}
 .hw{max-height:100%;max-width:24em}
 .hw-body{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;text-align:left;font-size:.86em;line-height:1.6;width:100%;padding:0 .2em}
@@ -82,6 +84,21 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .hw-t{width:100%;border-collapse:collapse;margin:.3em 0}
 .hw-t th{white-space:nowrap;background:#f3ecff;color:#6b45b0;padding:.4em .5em;text-align:left;vertical-align:top;border-bottom:.1em solid #fff}
 .hw-t td{padding:.4em .5em;border-bottom:.1em solid #f0e8fb}
+#rank{justify-content:center;background:rgba(40,20,70,.35)}
+.rk-card{max-height:100%}
+.rk-sub{font-size:.75em;color:#8a6bb8;font-weight:700}
+.rk-list{width:100%;overflow-y:auto;touch-action:pan-y;flex:1;min-height:12em;display:flex;flex-direction:column;gap:.3em}
+.rk-row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;align-items:center;gap:.5em;padding:.45em .7em;border-radius:.8em;background:#f6f1ff;font-weight:800;font-size:.9em}
+.rk-row .p{text-align:center;color:#7a52c7;font-size:1.1em}
+.rk-row:nth-child(1) .p{color:#e0a800}.rk-row:nth-child(2) .p{color:#8a98a8}.rk-row:nth-child(3) .p{color:#c87a3a}
+.rk-row .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+.rk-row .k{white-space:nowrap;font-variant-numeric:tabular-nums;color:#c2407e}
+.rk-row.me{background:#ffe6f2;box-shadow:inset 0 0 0 .12em #ff7ab8}
+.rk-msg{font-size:.85em;color:#8a6bb8;padding:2em 0;text-align:center;line-height:1.6}
+.rk-me,.rk-st{font-size:.85em;font-weight:800;color:#c2407e;min-height:1.2em}
+.nm-row{display:none;gap:.4em;width:100%}
+.nm-row input{flex:1;min-width:0;font:inherit;font-size:16px;padding:.5em .8em;border-radius:99em;border:.12em solid #c8b2f2;-webkit-user-select:text;user-select:text}
+.nm-row .mini{width:auto;padding:.4em 1em}
 #toast{position:absolute;left:50%;top:30%;transform:translateX(-50%);background:rgba(60,30,100,.92);color:#fff;padding:.5em 1.1em;border-radius:99em;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;white-space:nowrap}
 </style>
 </head>
@@ -98,7 +115,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
   <div class="bottom">
     <button class="btn big" id="bFree">とぶ！</button>
     <button class="btn" id="bWeek">今週のコース<small id="weekLbl">ランキング用・みんな同じコース</small></button>
-    <div class="row2"><button class="btn ghost" id="bCloset">きせかえ</button><button class="btn ghost" id="bHow">あそびかた</button></div>
+    <div class="row2"><button class="btn ghost" id="bCloset">きせかえ</button><button class="btn ghost" id="bRank">ランキング</button><button class="btn ghost" id="bHow">あそびかた</button></div>
     <div class="info">ベスト <b id="tBest">0</b>km ／ 今週 <b id="tWeek">0</b>km ／ <span class="coin">S</span> <b id="tCoin">0</b></div>
     <div class="howto">画面を<b>長押し</b>で上昇、<b>はなす</b>と下降</div>
   </div>
@@ -112,6 +129,8 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <div class="r-row"><span class="coin">S</span> サトコイン +<span id="rCoin">0</span><span id="rBonus"></span>（所持 <span id="rTotal">0</span>）</div>
     <div class="r-row">ベスト <span id="rBest">0</span>km<span id="rNew" class="new">NEW!</span></div>
     <div class="r-line" id="rLine">「もう一回いこっか！」</div>
+    <div class="nm-row" id="nmRow"><input id="nmIn" maxlength="12" placeholder="ランキング用の名前" autocomplete="nickname"><button class="mini" id="nmSave">登録</button></div>
+    <div class="rk-st" id="rkSt"></div>
     <button class="btn big" id="bRetry">もう一回とぶ！</button>
     <button class="btn" id="bCopy">スコアをコピー</button>
     <button class="btn ghost" id="bTitle">タイトルへ</button>
@@ -154,6 +173,17 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
       <p>月曜0時に切り替わる、全員同じコース。結果画面の「スコアをコピー」で記録を貼ってね。</p>
     </div>
     <button class="btn big" id="bHowClose">わかった！</button>
+  </div>
+</div>
+<div id="rank" class="screen">
+  <div class="card rk-card">
+    <div class="r-title">ランキング</div>
+    <div class="tabs"><button class="tab rtab on" data-b="week">今週のコース</button><button class="tab rtab" data-b="all">総合</button></div>
+    <div class="rk-sub" id="rkSub"></div>
+    <div class="rk-list" id="rkList"></div>
+    <div class="rk-me" id="rkMe"></div>
+    <div class="nm-row" id="rkNameRow"><input id="rkNameIn" maxlength="12" placeholder="ランキング用の名前"><button class="mini" id="rkNameSave">保存</button></div>
+    <div class="row2"><button class="btn ghost" id="bRkName">名前を変える</button><button class="btn" id="bRkClose">もどる</button></div>
   </div>
 </div>
 <div id="closet" class="screen">
@@ -1036,7 +1066,7 @@ function render(){
 }
 
 // ===== 画面遷移 =====
-function show(id){for(const s of ['title','result','pause','closet','how'])$(s).classList.toggle('show',s===id);}
+function show(id){for(const s of ['title','result','pause','closet','how','rank'])$(s).classList.toggle('show',s===id);}
 function refreshTitle(){
   const wid=weekId();if(SAVE.weekId!==wid){SAVE.weekId=wid;SAVE.weekBest=0;store();}
   $('tBest').textContent=SAVE.best.toLocaleString();$('tWeek').textContent=SAVE.weekBest.toLocaleString();$('tCoin').textContent=SAVE.coins.toLocaleString();
@@ -1068,9 +1098,56 @@ function endGame(){
   const lines=['「もう一回いこっか！」','「次はもっと遠くまでいけるよ！」','「よし、作戦立て直そっか！」'];
   $('rLine').textContent=isNew?'「えっ、自己ベスト！？天才じゃん！」':G.goalDone?'「また一緒にオーロラ見よっか！」':lines[Math.floor(Math.random()*lines.length)];
   lastCopy='ぱたぱたさとこ '+(mode==='weekly'?'今週のコース（'+weekLabel(wid)+'〜）':'フリー')+' '+km.toLocaleString()+'km'+(G.goalDone?' オーロラ到達！':'');
-  show('result');
+  show('result');rkAfterRun(km);
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toast.tm);toast.tm=setTimeout(()=>t.style.opacity=0,1600);}
+
+// ===== ランキング（Googleスプレッドシート「さとこ推しゲーランキング」の「ぱたぱた」シート） =====
+const RANK_URL=''; // ← Apps ScriptのウェブアプリURLをここに入れる
+if(!SAVE.pid){SAVE.pid=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);store();}
+SAVE.rkBest=SAVE.rkBest||{};
+const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+async function rkApi(q,body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+  try{const r=body?await fetch(RANK_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal})
+    :await fetch(RANK_URL+'?'+new URLSearchParams(q),{signal:ctl.signal});return await r.json();}finally{clearTimeout(tm);}}
+let LAST=null,rkBoard='week';
+function rkAfterRun(km){
+  const board=mode==='weekly'?'week-'+weekId():'free';
+  LAST={board,km,goal:G.goalDone,coins:Math.floor(G.coins),outfit:SAVE.eq.outfit,rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),sent:false};
+  $('nmRow').style.display=SAVE.name?'none':'flex';$('nmIn').value='';
+  if(!RANK_URL){$('rkSt').textContent='';return;}
+  if(!SAVE.name){$('rkSt').textContent='名前を入れるとランキングに載るよ';return;}
+  rkSend();
+}
+async function rkSend(){
+  const R=LAST;if(!R||R.sent||!RANK_URL||!SAVE.name)return;
+  if(R.km<=(SAVE.rkBest[R.board]||0)){$('rkSt').textContent='ベスト '+(SAVE.rkBest[R.board]).toLocaleString()+'km でランキングに参加中';return;}
+  $('rkSt').textContent='ランキングに登録中…';
+  try{const d=await rkApi(null,{pid:SAVE.pid,name:SAVE.name,board:R.board,km:R.km,goal:R.goal,coins:R.coins,outfit:R.outfit,rid:R.rid});
+    if(!d||!d.ok)throw 0;R.sent=true;SAVE.rkBest[R.board]=Math.max(SAVE.rkBest[R.board]||0,R.km);store();
+    $('rkSt').textContent=d.me?(R.board==='free'?'ランキング登録！ 総合はランキング画面で見てね':'今週のコース '+d.total+'人中 '+d.me.pos+'位！'):'ランキングに登録したよ';}
+  catch(e){$('rkSt').textContent='登録できなかった…通信を確認してね';}
+}
+function saveName(v){v=String(v||'').replace(/[\r\n\t]/g,' ').trim().slice(0,12);if(!v){toast('名前を入れてね');return false;}SAVE.name=v;store();toast(v+' で登録するよ');return true;}
+$('nmSave').addEventListener('click',()=>{if(saveName($('nmIn').value)){$('nmRow').style.display='none';rkSend();}});
+async function rkLoad(){
+  for(const t of document.querySelectorAll('.rtab'))t.classList.toggle('on',t.dataset.b===rkBoard);
+  const board=rkBoard==='week'?'week-'+weekId():'all';
+  $('rkSub').textContent=rkBoard==='week'?weekLabel(weekId())+'〜 の今週のコース（月曜0時に切り替わり）':'今までのすべての記録（フリーも今週のコースも）';
+  $('rkMe').textContent='';const L=$('rkList');
+  if(!RANK_URL){L.innerHTML='<div class="rk-msg">ランキングは準備中です</div>';return;}
+  L.innerHTML='<div class="rk-msg">読み込み中…</div>';const key=board;rkLoad.k=key;
+  try{const d=await rkApi({board,pid:SAVE.pid});if(rkLoad.k!==key)return;if(!d.ok)throw 0;
+    if(!d.top.length){L.innerHTML='<div class="rk-msg">まだ誰も登録していません。<br>一番乗りのチャンス！</div>';return;}
+    L.innerHTML=d.top.map(x=>'<div class="rk-row'+(x.me?' me':'')+'"><span class="p">'+escH(x.pos)+'</span><span class="n">'+escH(x.name)+(x.goal?' ✦':'')+'</span><span class="k">'+Number(x.km).toLocaleString()+'km</span></div>').join('');
+    $('rkMe').textContent=d.me?('あなたは '+d.total+'人中 '+d.me.pos+'位（'+d.me.km.toLocaleString()+'km）'):('参加 '+d.total+'人'+(SAVE.name?'':'　名前を入れて遊ぶと載るよ'));}
+  catch(e){if(rkLoad.k===key)L.innerHTML='<div class="rk-msg">ランキングに接続できませんでした。<br>通信を確認してもう一度開いてね</div>';}
+}
+for(const t of document.querySelectorAll('.rtab'))t.addEventListener('click',()=>{rkBoard=t.dataset.b;rkLoad();});
+$('bRank').addEventListener('click',()=>{AU.init();show('rank');rkLoad();});
+$('bRkClose').addEventListener('click',()=>show('title'));
+$('bRkName').addEventListener('click',()=>{const r=$('rkNameRow');r.style.display=r.style.display==='flex'?'none':'flex';$('rkNameIn').value=SAVE.name||'';});
+$('rkNameSave').addEventListener('click',()=>{if(saveName($('rkNameIn').value)){$('rkNameRow').style.display='none';rkLoad();}});
 
 // ===== きせかえ画面 =====
 let clTab='wing';
@@ -1141,7 +1218,7 @@ function release(){if(G)G.hold=false;}
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state!=='ready'&&state!=='play'&&state!=='goal')return;e.preventDefault();AU.init();pointers.add(e.pointerId);press();});
 addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size===0)release();});
 addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size===0)release();});
-addEventListener('keydown',e=>{if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat){AU.init();press();}}});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat){AU.init();press();}}});
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')release();});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
 $('bFree').addEventListener('click',()=>{AU.init();startGame('free');});
