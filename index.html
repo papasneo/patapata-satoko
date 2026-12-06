@@ -1103,7 +1103,7 @@ function endGame(){
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toast.tm);toast.tm=setTimeout(()=>t.style.opacity=0,1600);}
 
 // ===== ランキング（Googleスプレッドシート「さとこ推しゲーランキング」の「ぱたぱた」シート） =====
-const RANK_URL=''; // ← Apps ScriptのウェブアプリURLをここに入れる
+const RANK_URL='https://script.google.com/macros/s/AKfycbxpzoZ7AhFu_Ysfcz-LalYKc0rO_jvs-Bzgp9lZzol_fg0LE8WeK1s5xyfgTl2Pk1H1/exec'; // ← Apps ScriptのウェブアプリURLをここに入れる
 if(!SAVE.pid){SAVE.pid=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);store();}
 SAVE.rkBest=SAVE.rkBest||{};
 const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
