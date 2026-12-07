@@ -55,7 +55,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .r-row{font-size:.92em;font-weight:700}
 .new{display:none;color:#fff;background:#ff6fae;border-radius:.4em;padding:0 .4em;margin-left:.3em;font-size:.8em}
 .r-line{font-weight:800;color:#6b45b0;background:#f3ecff;border-radius:1em;padding:.45em .9em;font-size:.95em;margin:.2em 0}
-#pauseBtn{position:absolute;top:.7em;right:3.75em;width:2.4em;height:2.4em;border-radius:50%;border:none;background:rgba(255,255,255,.85);z-index:6;cursor:pointer;box-shadow:0 .15em 0 rgba(107,69,176,.4);display:flex;align-items:center;justify-content:center;gap:.28em}
+#pauseBtn{position:absolute;top:.7em;right:3.9em;width:2.4em;height:2.4em;border-radius:50%;border:none;background:rgba(255,255,255,.85);z-index:6;cursor:pointer;box-shadow:0 .15em 0 rgba(107,69,176,.4);display:flex;align-items:center;justify-content:center;gap:.28em}
 #pauseBtn i{display:block;width:.32em;height:1em;border-radius:.1em;background:#6b45b0}
 #mute{position:absolute;top:.7em;right:.7em;width:2.4em;height:2.4em;border-radius:50%;border:none;background:rgba(255,255,255,.85);font-size:1em;z-index:6;cursor:pointer;box-shadow:0 .15em 0 rgba(107,69,176,.4)}
 #closet{justify-content:flex-end;padding:0}
@@ -528,6 +528,7 @@ function sfx(n){
     case'area':AU.tone(mt(84),t,0.25,'sine',0.15);AU.tone(mt(91),t+0.12,0.4,'sine',0.15);break;
     case'goal':[72,76,79,84,88,91,96].forEach((m,i)=>AU.tone(mt(m),t+i*0.08,0.6,'sine',0.14));break;
     case'smash':AU.noise(t,0.25,0.35,300);AU.tone(180,t,0.25,'square',0.12,60);break;
+    case'warn':for(let i=0;i<4;i++){AU.tone(880,t+i*0.5,0.24,'square',0.13,660);AU.tone(660,t+i*0.5+0.25,0.24,'square',0.13,880);}break;
     case'dai':AU.tone(mt(88),t,0.3,'sine',0.14);AU.tone(mt(93),t+0.1,0.4,'sine',0.14);break;
   }
 }
@@ -592,7 +593,7 @@ function popText(x,y,text,color){G.pops.push({x,y,text,color:color||'#fff',t:0})
 function burst(x,y,color,n,spd){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=spd*(0.3+Math.random()*0.7);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:300,life:0.6+Math.random()*0.4,max:1,color,size:2+Math.random()*3,star:false});}}
 function sparkle(x,y){for(let i=0;i<5;i++){const a=Math.random()*Math.PI*2,v=60+Math.random()*90;G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:0,life:0.5,max:0.5,color:'#fff6b0',size:4+Math.random()*3,star:true});}}
 
-function enterArea(a){G.prevArea=G.area;G.area=a;G.areaFade=0;G.stage={name:AREAS[a].sub,num:a+1,t:0};if(AREAS[a].line)say(AREAS[a].line);sfx('area');}
+function enterArea(a){G.prevArea=G.area;G.area=a;G.areaFade=0;G.stage={name:AREAS[a].sub,num:a+1,t:a===3?-3:0};if(a===3)warning();if(AREAS[a].line)say(AREAS[a].line);sfx('area');}
 
 function startGoal(){G.sky=0;G.hw=0;G.enemies=[];G.bullets=[];
   AU.stopChorus(0.5);state='goal';G.goalDone=true;G.goalT=0;G.fever=0;G.cutin=0;
@@ -1385,6 +1386,19 @@ function drawSpeech(){
   ctx.fillStyle=INK;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.text,bx+bw/2,by+bh/2+1);
   ctx.restore();
 }
+function warning(){G.warn={t:0};sfx('warn');say('うわっ…なんか空気が変わった！');}
+function drawWarning(){ // シベリア突入の警告
+  const t=G.warn.t,a=t<0.15?t/0.15:(t>2.5?Math.max(0,(3-t)/0.5):1),blink=Math.floor(t*6)%2===0;
+  ctx.save();ctx.globalAlpha=a;
+  const g=ctx.createRadialGradient(W/2,H/2,H*0.2,W/2,H/2,H*0.75);g.addColorStop(0,'rgba(255,0,40,0)');g.addColorStop(1,'rgba(255,0,40,'+(blink?0.55:0.3)+')');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(const yy of [H*0.36-70,H*0.36+50]){ctx.save();ctx.fillStyle='#ffd400';ctx.fillRect(0,yy,W,22);ctx.beginPath();ctx.rect(0,yy,W,22);ctx.clip();ctx.fillStyle='#1a1a1a';const off=(t*120)%40;for(let x=-40-off;x<W+40;x+=40){ctx.beginPath();ctx.moveTo(x,yy+22);ctx.lineTo(x+16,yy);ctx.lineTo(x+30,yy);ctx.lineTo(x+14,yy+22);ctx.closePath();ctx.fill();}ctx.restore();}
+  ctx.fillStyle='rgba(30,0,10,.65)';ctx.fillRect(0,H*0.36-48,W,98);
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  const sc=t<0.3?lerp(1.8,1,easeOut(t/0.3)):1+(blink?0.03:0);ctx.translate(W/2,H*0.36);ctx.scale(sc,sc);
+  ctx.font='900 54px '+FONT;ctx.shadowColor='#ff0030';ctx.shadowBlur=24;otext('WARNING',0,-10,blink?'#ff2a4a':'#ffffff','#3a0010',9);ctx.shadowBlur=0;
+  ctx.font='900 20px '+FONT;otext('難易度急上昇！',0,30,'#ffe066','#3a0010',6);
+  ctx.restore();
+}
 function drawStage(){ // ステージ名を大きく
   const S=G.stage,t=S.t,a=t<0.3?t/0.3:(t>2.2?Math.max(0,(2.8-t)/0.6):1),sc=t<0.35?lerp(1.6,1,easeOut(t/0.35)):1;
   ctx.save();ctx.globalAlpha=a;ctx.translate(W/2,H*0.34);
@@ -1482,7 +1496,8 @@ function render(){
   if(G.fever>0&&(state==='play'||state==='paused'))drawFeverFx();
   if(state!=='title'&&state!=='result'&&state!=='closet')drawHUD();
   if(G.flash>0){ctx.fillStyle='rgba(255,255,255,'+Math.min(1,G.flash/0.6).toFixed(2)+')';ctx.fillRect(0,0,W,H);}
-  if(G.stage&&state!=='paused'){G.stage.t+=1/60;drawStage();if(G.stage.t>2.8)G.stage=null;}
+  if(G.warn&&state!=='paused'){G.warn.t+=1/60;drawWarning();if(G.warn.t>3)G.warn=null;}
+  if(G.stage&&state!=='paused'){G.stage.t+=1/60;if(G.stage.t>=0)drawStage();if(G.stage.t>2.8)G.stage=null;}
   if(state==='play'||state==='goal'){if(G.mileFx)G.mileFx.t+=0;drawMilestone();}
   drawBanner();drawSpeech();
   if(state==='ready')drawReadyHint();
@@ -1514,7 +1529,7 @@ function askStart(m){ // ステージカードを持っていたら、どこか�
   for(const b of $('warpList').querySelectorAll('button'))b.addEventListener('click',()=>{const id=b.dataset.w;if(!id){startGame('free');return;}const w=WARPS.find(x=>x.id===id);SAVE.warp[id]--;store();startGame('free',w.a);});
   show('warp');
 }
-function startPlay(){BF=buffs();G.revives=bf('revive');if(bf('mirror'))G.reflect=1;ms('run');state='play';AU.setMode('normal');G.stage={name:AREAS[G.area].sub,num:G.area+1,t:0};say(G.warpStart?'ワープ成功！'+AREAS[G.area].sub+'からいくよ！':AREAS[0].line);}
+function startPlay(){BF=buffs();G.revives=bf('revive');if(bf('mirror'))G.reflect=1;ms('run');state='play';AU.setMode('normal');G.stage={name:AREAS[G.area].sub,num:G.area+1,t:G.area===3?-3:0};if(G.area===3)warning();say(G.warpStart?'ワープ成功！'+AREAS[G.area].sub+'からいくよ！':AREAS[0].line);}
 let lastCopy='';
 function endGame(){
   state='result';
@@ -1791,7 +1806,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207231505';
+const BUILD='20261207231627';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
