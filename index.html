@@ -199,7 +199,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
         <dt>流れ星</dt><dd>さわると +30コイン</dd>
         <dt>上昇気流・下降気流</dt><dd>しばらく上か下に流される</dd>
         <dt>追い風・向かい風</dt><dd>しばらくスピードが上がる／下がる</dd>
-        <dt>いじわる雲（敵）</dt><dd>シベリアから先に出てきて、弾を撃ってくる。当たるとぶつかったのと同じ。フィーバー中に体当たりするか、弾をはね返して当てるとやっつけられる</dd>
+        <dt>いじわる雲（敵）</dt><dd>シベリアから先に出てきて、弾を撃ってくる。当たるとぶつかったのと同じ。フィーバー中に柱を壊すと、かけらが敵に飛んでいって必ず当たる！ 反射バリアで弾をはね返してもやっつけられる</dd>
         <dt>キラキラ反射バリア</dt><dd>敵の弾を1発はね返して、敵に<b>必ず当てる</b>（3つまでためられる）。敵を倒すと15秒は次の敵が出てこない。使うまでなくならない。障害物は防げない。小物「キラキラミラー」をつけると、いつも装備して使っても自動で復活するよ</dd>
       </dl>
       <h3>今日のミッション</h3>
@@ -645,7 +645,9 @@ function drawCard(){
   const cur=SAVE.cards[pick.id]||0;if(cur>=CARD_MAX)return Object.assign({max:true},pick);
   SAVE.cards[pick.id]=cur+1;if(!cur&&SAVE.cardSet.length<CARD_SLOTS)SAVE.cardSet.push(pick.id);store();return Object.assign({lv:cur+1},pick);
 }
-function smash(o,ox){ms('smash');o.fly={t:0};const v=5;G.coins+=v;ms('coin',v);popText(ox+o.w/2,G.y-10,'ドーン！ +'+v,'#ffe680');for(let i=0;i<5;i++)G.parts.push({x:ox+o.w/2+(Math.random()-0.5)*30,y:G.y+(Math.random()-0.5)*60,vx:0,vy:0,g:0,life:0.9,max:0.9,color:'#ffd84a',size:7,coin:1,d:i*0.06});sfx('smash');burst(ox+o.w/2,G.y+10,'#ffd6ff',20,320);G.shake=0.2;}
+function smash(o,ox){ms('smash');o.fly={t:0};
+  {const tg=G.enemies.find(e=>!e.dead);if(tg){G.bullets.push({x:ox+o.w/2,y:G.y,vx:300,vy:-200,ref:true,rock:true,area:o.area,tg});say('柱アタック！');}} // 壊した柱のかけらが敵に飛んでいく
+  const v=5;G.coins+=v;ms('coin',v);popText(ox+o.w/2,G.y-10,'ドーン！ +'+v,'#ffe680');for(let i=0;i<5;i++)G.parts.push({x:ox+o.w/2+(Math.random()-0.5)*30,y:G.y+(Math.random()-0.5)*60,vx:0,vy:0,g:0,life:0.9,max:0.9,color:'#ffd84a',size:7,coin:1,d:i*0.06});sfx('smash');burst(ox+o.w/2,G.y+10,'#ffd6ff',20,320);G.shake=0.2;}
 
 function die(){
   if(Math.random()<bf('saveChance')){G.inv=1.3;popText(SX(),G.y-44,'しあわせの湯気でセーフ！','#fff6a0');say('あぶなっ…ラッキー！');sfx('pop');return;}
@@ -698,6 +700,8 @@ function drawEnemy(e){
   ctx.restore();
 }
 function drawBullet(b){
+  if(b.rock){ctx.save();ctx.translate(b.x,b.y);ctx.rotate(G.t*12);const g=ctx.createRadialGradient(0,0,2,0,0,26);g.addColorStop(0,'rgba(255,240,170,.8)');g.addColorStop(1,'rgba(255,200,120,0)');ctx.fillStyle=g;ctx.beginPath();circ(0,0,26);ctx.fill();
+    const cols=['#ffd9b3','#e9eef6','#9c92c9','#d7f1ff','#3f9a6e','#b48cf0'];shape(cols[Math.min(b.area||0,5)],INK,4,()=>{ctx.moveTo(-14,-10);ctx.lineTo(10,-14);ctx.lineTo(16,6);ctx.lineTo(-4,15);ctx.lineTo(-16,4);ctx.closePath();});ctx.restore();return;}
   const g=ctx.createRadialGradient(b.x,b.y,1,b.x,b.y,13);
   if(b.ref){g.addColorStop(0,'#ffffff');g.addColorStop(0.5,'#ffe066');g.addColorStop(1,'rgba(255,220,100,0)');}
   else{g.addColorStop(0,'#ffffff');g.addColorStop(0.45,'#ff5aa8');g.addColorStop(1,'rgba(160,40,200,0)');}
@@ -1806,7 +1810,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207231627';
+const BUILD='20261207231736';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
