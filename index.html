@@ -190,7 +190,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
       <h3>道中のイベント</h3>
       <dl>
         <dt>虹</dt><dd>とると<b>雲の上ステージ</b>へ！ 10秒間、障害物なしでコインとアイテムとり放題</dd>
-        <dt>宝箱カラス</dt><dd>追いついてさわると<b>レアカード</b>（下の「カード」）</dd>
+        <dt>しあわせの白ふくろう</dt><dd>追いついてさわると<b>レアカード</b>（下の「カード」）</dd>
         <dt>流れ星</dt><dd>さわると +30コイン</dd>
         <dt>上昇気流・下降気流</dt><dd>しばらく上か下に流される</dd>
         <dt>追い風・向かい風</dt><dd>しばらくスピードが上がる／下がる</dd>
@@ -205,7 +205,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
         <dt>小物（お助け系・2つまで）</dt><dd>スタートダッシュ無敵、コイン磁石、ほろよい長持ち、すき間が広い、どんぶりで復活</dd>
       </dl>
       <h3>カード</h3>
-      <p>宝箱カラスから出るレアカード。<b>4枚までセット</b>できて、セットしたカードの効果が効くよ。同じカードが出るとLvアップ（最大Lv3）。</p>
+      <p>しあわせの白ふくろうから出るレアカード。<b>4枚までセット</b>できて、セットしたカードの効果が効くよ。同じカードが出るとLvアップ（最大Lv3）。</p>
       <p>強化しながら、すこしずつオーロラに近づこう！ 装備とカードの効果は「とぶ！」で効いて、<b>今週のコースは全員同じ条件</b>（効果なし）だよ。</p>
       <h3>コインときせかえ</h3>
       <p>集めたSatoCoinで、羽・衣装・小物を買ったり強化したりできるよ。</p>
@@ -598,7 +598,7 @@ function take(it,ix){
     case'crow':{ms('event');ms('card');const c=drawCard();
       if(c.max){G.coins+=100;popText(ix,it.y-24,c.name+'（MAX）→ +100','#ffe680');}
       else{popText(ix,it.y-24,c.lv>1?'「'+c.name+'」かぶり！ Lv'+c.lv+'にアップ':'レアカード「'+c.name+'」！',RARITY[c.r].col);G.newCards.push(c);BF=buffs();}
-      say(c.r==='SR'?'スーパーレア！？天才じゃん！':'カードゲット！');sfx(c.r==='SR'?'goal':'aura');burst(ix,it.y,RARITY[c.r].col,30,300);break;}
+      G.reveal={c,t:0};G.hold=false;sfx(c.r==='SR'?'goal':'aura');burst(ix,it.y,RARITY[c.r].col,30,300);break;}
     case'rainbow':{ms('event');ms('sky');G.sky=10+bf('skyT');G.skyAcc=0;G.skyItem=0;G.flash=0.6;G.obs=[];G.items=G.items.filter(x=>x===it);
       G.banner={text:'虹をこえて雲の上へ！ '+Math.round(G.sky)+'秒',t:0};say('雲の上いこっか〜！');sfx('goal');break;}
     case'dai':
@@ -645,6 +645,7 @@ function update(dt){
     case'play':case'goal':break;
     default:return;
   }
+  if(G.reveal){G.reveal.t+=dt;if(G.reveal.t>4.5)closeReveal();return;}
   if(G.cutin>0){G.cutin-=dt;if(G.cutin<=0){G.cutin=0;G.fever=feverT();ms('fever');if(!G.chorus)AU.setMode('fever');}return;}
   G.dist+=speedNow()*dt;
   const sx=SX();
@@ -1093,7 +1094,48 @@ function drawStar(x,y,t,it){
   const g=ctx.createRadialGradient(x,y,2,x,y,30);g.addColorStop(0,'rgba(255,250,200,.95)');g.addColorStop(1,'rgba(255,240,150,0)');ctx.fillStyle=g;ctx.beginPath();circ(x,y,30);ctx.fill();
   star(x,y,16+Math.sin(t*12)*3,'#fff3a0');star(x,y,8,'#ffffff');ctx.restore();
 }
-function drawCrow(x,y,t,it){
+function drawReveal(){ // カード獲得の演出
+  const R=G.reveal,c=R.c,p=easeOut(clamp(R.t/0.5,0,1)),col=RARITY[c.r].col;
+  ctx.save();ctx.fillStyle='rgba(30,10,60,'+(0.78*p).toFixed(2)+')';ctx.fillRect(0,0,W,H);
+  ctx.translate(W/2,H*0.47);
+  ctx.save();ctx.rotate(R.t*0.4);for(let i=0;i<16;i++){ctx.rotate(Math.PI/8);ctx.fillStyle=i%2?'rgba(255,240,160,.16)':'rgba(255,255,255,.08)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-40,-H);ctx.lineTo(40,-H);ctx.closePath();ctx.fill();}ctx.restore();
+  const flip=R.t<0.5?Math.abs(Math.cos(R.t/0.5*Math.PI)):1,cw=Math.min(W*0.72,270),ch=cw*1.45;
+  ctx.scale(flip*(0.6+0.4*p),0.6+0.4*p);
+  ctx.shadowColor=col;ctx.shadowBlur=30;
+  ctx.fillStyle=col;ctx.beginPath();rrPath(-cw/2,-ch/2,cw,ch,18);ctx.fill();ctx.shadowBlur=0;
+  if(c.r==='SR'){const g=ctx.createLinearGradient(-cw/2,-ch/2,cw/2,ch/2);['#ff8fd0','#ffd66b','#8fffd0','#8fc8ff','#c89bff'].forEach((k,i)=>g.addColorStop(i/4,k));ctx.fillStyle=g;ctx.beginPath();rrPath(-cw/2,-ch/2,cw,ch,18);ctx.fill();}
+  ctx.fillStyle='#fffaf3';ctx.beginPath();rrPath(-cw/2+10,-ch/2+10,cw-20,ch-20,12);ctx.fill();
+  const aw=cw-36,ay=-ch/2+44;
+  if(ok('card_'+c.id)){ctx.save();ctx.beginPath();rrPath(-aw/2,ay,aw,aw,10);ctx.clip();ctx.drawImage(IMG['card_'+c.id],-aw/2,ay,aw,aw);ctx.restore();}
+  ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='900 15px '+FONT;otext(RARITY[c.r].nm,0,-ch/2+27,'#fff',col,5);
+  ctx.font='900 20px '+FONT;ctx.fillStyle=INK;ctx.fillText(c.name,0,ay+aw+24);
+  ctx.font='bold 13px '+FONT;ctx.fillStyle='#8a4bb0';
+  const lv=c.max?CARD_MAX:c.lv;const lines=buffText(c.b,lv).split('／');lines.forEach((l,i)=>{const w=ctx.measureText(l).width;ctx.save();if(w>cw-30)ctx.font='bold '+Math.floor(13*(cw-30)/w)+'px '+FONT;ctx.fillText(l,0,ay+aw+50+i*18);ctx.restore();});
+  ctx.font='900 14px '+FONT;ctx.fillStyle='#c2407e';
+  ctx.fillText(c.max?'Lv MAX！ かわりに +100 SatoCoin':c.lv>1?'かぶり！ Lv'+c.lv+'にアップ':'NEW！ Lv1',0,ch/2-26);
+  ctx.restore();
+  if(R.t>0.5){for(let i=0;i<3;i++)if(Math.random()<0.3)sparkle(W/2+(Math.random()-0.5)*cw,H*0.47+(Math.random()-0.5)*ch);}
+  if(R.t>0.9){ctx.save();ctx.globalAlpha=0.6+0.4*Math.sin(R.t*5);ctx.textAlign='center';ctx.font='bold 14px '+FONT;otext('タップでつづける',W/2,H*0.47+ch/2*(0.6+0.4*p)+28,'#fff',INK,4);ctx.restore();}
+}
+function drawCrow(x,y,t,it){ // しあわせの白ふくろう（光る宝箱を運ぶ）
+  ctx.save();ctx.translate(x,y);const f=Math.sin(t*12)*0.5;
+  ctx.save();ctx.rotate(t*0.8);for(let i=0;i<10;i++){ctx.rotate(Math.PI/5);ctx.fillStyle='rgba(255,236,140,.28)';ctx.beginPath();ctx.moveTo(0,14);ctx.lineTo(-7,70);ctx.lineTo(7,70);ctx.closePath();ctx.fill();}ctx.restore();
+  const g=ctx.createRadialGradient(0,8,4,0,8,46);g.addColorStop(0,'rgba(255,245,180,.9)');g.addColorStop(1,'rgba(255,220,120,0)');ctx.fillStyle=g;ctx.beginPath();circ(0,8,46);ctx.fill();
+  for(const sd of [-1,1]){ctx.save();ctx.scale(sd,1);ctx.rotate(-0.3-f);shape('#ffffff','#c9b98a',3,()=>{ctx.moveTo(8,-2);ctx.quadraticCurveTo(26,-26,40,-14);ctx.quadraticCurveTo(30,-4,8,4);ctx.closePath();});ctx.restore();}
+  shape('#ffffff','#c9b98a',3,()=>ctx.ellipse(0,-2,15,15,0,0,Math.PI*2));
+  ctx.fillStyle='#fff3cf';ctx.beginPath();ctx.ellipse(0,2,9,9,0,0,Math.PI*2);ctx.fill();
+  shape('#ffffff','#c9b98a',3,()=>{ctx.moveTo(-12,-12);ctx.lineTo(-9,-21);ctx.lineTo(-4,-14);ctx.moveTo(12,-12);ctx.lineTo(9,-21);ctx.lineTo(4,-14);});
+  ctx.fillStyle='#ffd84a';ctx.beginPath();circ(-6,-6,4.5);circ(6,-6,4.5);ctx.fill();ctx.fillStyle='#3b2a44';ctx.beginPath();circ(-6,-6,2.2);circ(6,-6,2.2);ctx.fill();
+  ctx.fillStyle='#ffb52e';ctx.beginPath();ctx.moveTo(-2,-2);ctx.lineTo(2,-2);ctx.lineTo(0,2);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#ffd84a';ctx.lineWidth=2.5;ctx.beginPath();ctx.ellipse(0,-24,9,3,0,0,Math.PI*2);ctx.stroke();
+  // 光る宝箱
+  ctx.shadowColor='#fff0a0';ctx.shadowBlur=18;shape('#e8a93a',INK,3,()=>rrPath(-12,12,24,16,4));ctx.shadowBlur=0;
+  ctx.fillStyle='#ffe066';ctx.fillRect(-12,17,24,3);ctx.fillRect(-2.5,12,5,16);
+  star(10+Math.sin(t*7)*3,10,5+Math.sin(t*10)*2,'#ffffff');star(-12,26,3.5+Math.cos(t*9)*1.5,'#fff6a0');
+  ctx.restore();
+}
+function drawCrowOld(x,y,t,it){
   ctx.save();ctx.translate(x,y);const f=Math.sin(t*14)*0.5;
   shape('#3a3346',INK,3,()=>{ctx.ellipse(0,0,16,11,0,0,Math.PI*2);});
   ctx.save();ctx.rotate(-0.4-f);shape('#4a4258',INK,3,()=>{ctx.moveTo(-2,-4);ctx.quadraticCurveTo(-14,-26,-30,-20);ctx.quadraticCurveTo(-16,-10,-2,-4);ctx.closePath();});ctx.restore();
@@ -1113,7 +1155,7 @@ function drawItem(it){
   else if(it.type==='beer')drawBeer(x,y,G.t);
   else if(it.type==='star')drawStar(x,it.y,G.t,it);
   else if(it.type==='rainbow')drawRainbow(x,y,G.t);
-  else if(it.type==='crow')drawCrow(x,it.y,G.t,it);
+  else if(it.type==='crow'){if(ok('item_owl')){drawCrow(x,it.y,G.t,it);}else drawCrow(x,it.y,G.t,it);}
   else if(it.trigger)return;
   else{const g=ctx.createRadialGradient(x,y,4,x,y,32);g.addColorStop(0,'rgba(255,240,150,.7)');g.addColorStop(1,'rgba(255,240,150,0)');ctx.fillStyle=g;ctx.beginPath();circ(x,y,32);ctx.fill();drawDai(x,y,1.1,G.t,1,false);}
 }
@@ -1299,6 +1341,7 @@ function render(){
   if(state==='ready')drawReadyHint();
   if(state==='goal')drawGoalText();
   if(G.cutin>0)drawCutin();
+  if(G.reveal)drawReveal();
 }
 
 // ===== 画面遷移 =====
@@ -1402,8 +1445,8 @@ const MISSIONS=[
   {id:'coin600',t:'コインを600枚集める',ev:'coin',n:600,r:120},
   {id:'smash20',t:'フィーバーで障害物を20個ドーン',ev:'smash',n:20,r:80},
   {id:'dai2',t:'だいちゃんを2回呼ぶ',ev:'dai',n:2,r:60},
-  {id:'event3',t:'流れ星か宝箱カラスを3回つかまえる',ev:'event',n:3,r:100},
-  {id:'card1',t:'宝箱カラスからレアカードをもらう',ev:'card',n:1,r:80},
+  {id:'event3',t:'流れ星かしあわせの白ふくろうを3回つかまえる',ev:'event',n:3,r:100},
+  {id:'card1',t:'しあわせの白ふくろうからレアカードをもらう',ev:'card',n:1,r:80},
   {id:'sky1',t:'虹をとって雲の上ステージへ',ev:'sky',n:1,r:100},
   {id:'barrier2',t:'バリアで2回セーフ',ev:'barrier',n:2,r:60},
   {id:'run5',t:'5回遊ぶ',ev:'run',n:5,r:50}];
@@ -1462,7 +1505,7 @@ function renderCloset(){
   const g=$('cGrid');g.textContent='';
   if(clTab==='card'){
     const own=CARDS.filter(c=>SAVE.cards[c.id]).length;
-    $('cBonus').textContent='セット中 '+SAVE.cardSet.length+'/'+CARD_SLOTS+'枚・図鑑 '+own+'/'+CARDS.length+'　Lvアップは、宝箱カラスから同じカードがもう1枚出たとき';
+    $('cBonus').textContent='セット中 '+SAVE.cardSet.length+'/'+CARD_SLOTS+'枚・図鑑 '+own+'/'+CARDS.length+'　Lvアップは、しあわせの白ふくろうから同じカードがもう1枚出たとき';
     for(const c of CARDS){
       const lv=SAVE.cards[c.id]||0,d=document.createElement('div');d.className='it card-it'+(lv?' eq':'');d.style.borderColor=lv?RARITY[c.r].col:'';
       const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');
@@ -1532,8 +1575,10 @@ $('bHowClose').addEventListener('click',()=>show('title'));
 
 // ===== 入力 =====
 const pointers=new Set();
+function closeReveal(){if(!G.reveal)return;const c=G.reveal.c;G.reveal=null;G.inv=Math.max(G.inv,1.2);say(c.r==='SR'?'スーパーレア！？天才じゃん！':c.max?'もうMAXだった〜':'カードゲット！');}
 function press(){
   unlockVids();
+  if(G&&G.reveal){if(G.reveal.t>0.7)closeReveal();return;}
   if(state==='play'&&G.cutin>0&&G.cutin<CUTIN_T-0.8){G.cutin=0.0001;return;}
   if(state==='ready')startPlay();
   if(state==='play'||state==='goal'){if(!G.hold)sfx('flap');G.hold=true;}
@@ -1568,7 +1613,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207102647';
+const BUILD='20261207103048';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
