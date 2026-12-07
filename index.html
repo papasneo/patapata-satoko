@@ -55,6 +55,8 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .r-row{font-size:.92em;font-weight:700}
 .new{display:none;color:#fff;background:#ff6fae;border-radius:.4em;padding:0 .4em;margin-left:.3em;font-size:.8em}
 .r-line{font-weight:800;color:#6b45b0;background:#f3ecff;border-radius:1em;padding:.45em .9em;font-size:.95em;margin:.2em 0}
+#pauseBtn{position:absolute;top:.7em;right:3.5em;width:2.4em;height:2.4em;border-radius:50%;border:none;background:rgba(255,255,255,.85);z-index:6;cursor:pointer;box-shadow:0 .15em 0 rgba(107,69,176,.4);display:flex;align-items:center;justify-content:center;gap:.28em}
+#pauseBtn i{display:block;width:.32em;height:1em;border-radius:.1em;background:#6b45b0}
 #mute{position:absolute;top:.7em;right:.7em;width:2.4em;height:2.4em;border-radius:50%;border:none;background:rgba(255,255,255,.85);font-size:1em;z-index:6;cursor:pointer;box-shadow:0 .15em 0 rgba(107,69,176,.4)}
 #closet{justify-content:flex-end;padding:0}
 .cl-panel{width:100%;height:64%;background:rgba(255,255,255,.96);border-radius:1.4em 1.4em 0 0;border-top:.2em solid #c8b2f2;display:flex;flex-direction:column;padding:.9em .9em 1em;gap:.5em;box-shadow:0 -.4em 1.4em rgba(40,20,80,.25)}
@@ -123,6 +125,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 <div id="wrap"><div id="stage">
 <canvas id="cv"></canvas>
 <button id="mute" aria-label="音のオンオフ">🔊</button>
+<button id="pauseBtn" aria-label="一時停止" style="display:none"><i></i><i></i></button>
 
 <div id="title" class="screen show">
   <div class="top">
@@ -161,6 +164,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
   <div class="card">
     <div class="r-title">ひとやすみ中</div>
     <button class="btn big" id="bResume">つづける</button>
+    <button class="btn" id="bQuitRes">やめて結果を見る</button>
     <button class="btn ghost" id="bQuit">タイトルへ</button>
   </div>
 </div>
@@ -1330,9 +1334,9 @@ function drawHUD(){
   ctx.fillStyle=INK;for(let i=1;i<5;i++)ctx.fillRect(bx+bw*AREAS[i].km/GOAL_KM-1,by,2,8);
   star(bx+bw,by+4,10,'#7dffc4');
   ctx.fillStyle=HAIR;ctx.beginPath();circ(bx+bw*p,by+4,6.5);ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();
-  ctx.textAlign='right';ctx.font='900 22px '+FONT;const ct=String(Math.floor(G.coins));otext(ct,W-58,18,'#fff7c2',INK,6);
-  const tw=ctx.measureText(ct).width;drawCoin(W-58-tw-16,30,0,0);
-  if(mode==='weekly'){ctx.font='bold 11px '+FONT;otext('今週のコース',W-58,46,'#ffffff',INK,4);}
+  ctx.textAlign='right';ctx.font='900 22px '+FONT;const ct=String(Math.floor(G.coins));otext(ct,W-102,18,'#fff7c2',INK,6);
+  const tw=ctx.measureText(ct).width;drawCoin(W-102-tw-16,30,0,0);
+  if(mode==='weekly'){ctx.font='bold 11px '+FONT;otext('今週のコース',W-102,46,'#ffffff',INK,4);}
   const RN=ramenNeed();for(let i=0;i<RN;i++){ctx.save();ctx.globalAlpha=(G.fever>0||i<G.ramen)?1:0.3;ctx.translate(W-30-(RN-1-i)*30,106);ctx.scale(0.42,0.42);drawRamen(0,0,i<G.ramen?G.t:0);ctx.restore();}
   for(let i=0;i<3;i++){ctx.save();ctx.globalAlpha=i<G.drunk?1:0.3;ctx.translate(W-30-(2-i)*30,138);ctx.scale(0.5,0.5);drawBeer(0,0,i<G.drunk?G.t:0);ctx.restore();} // ビール何杯目か
   if(G.drunk>0){ctx.font='bold 11px '+FONT;ctx.textAlign='right';ctx.textBaseline='top';otext(G.drunk+'杯目',W-14,154,'#fff',INK,3.5);}
@@ -1455,7 +1459,7 @@ function render(){
   if(G.fever>0&&(state==='play'||state==='paused'))drawFeverFx();
   if(state!=='title'&&state!=='result'&&state!=='closet')drawHUD();
   if(G.flash>0){ctx.fillStyle='rgba(255,255,255,'+Math.min(1,G.flash/0.6).toFixed(2)+')';ctx.fillRect(0,0,W,H);}
-  if(G.stage){G.stage.t+=1/60;drawStage();if(G.stage.t>2.8)G.stage=null;}
+  if(G.stage&&state!=='paused'){G.stage.t+=1/60;drawStage();if(G.stage.t>2.8)G.stage=null;}
   if(state==='play'||state==='goal'){if(G.mileFx)G.mileFx.t+=0;drawMilestone();}
   drawBanner();drawSpeech();
   if(state==='ready')drawReadyHint();
@@ -1715,8 +1719,12 @@ $('bFree').addEventListener('click',()=>{AU.init();startGame('free');});
 $('bWeek').addEventListener('click',()=>{AU.init();startGame('weekly');});
 $('bRetry').addEventListener('click',()=>{AU.init();startGame(mode);});
 $('bTitle').addEventListener('click',showTitle);
-$('bQuit').addEventListener('click',showTitle);
-$('bResume').addEventListener('click',()=>{AU.init();state=prevState;G.hold=false;AU.setMode(pausedMode);show(null);});
+$('bQuit').addEventListener('click',()=>{if(AU.ctx)AU.ctx.resume().catch(()=>{});showTitle();});
+$('bQuitRes').addEventListener('click',()=>{if(AU.ctx)AU.ctx.resume().catch(()=>{});AU.stopChorus(0.2);AU.setMode('off');endGame();});
+function pauseGame(){if(state!=='play'&&state!=='goal')return;prevState=state;pausedMode=AU.mode;AU.setMode('off');state='paused';G.hold=false;show('pause');if(AU.ctx)AU.ctx.suspend().catch(()=>{});}
+$('pauseBtn').addEventListener('click',e=>{e.stopPropagation();pauseGame();});
+$('pauseBtn').addEventListener('pointerdown',e=>e.stopPropagation());
+$('bResume').addEventListener('click',()=>{if(AU.ctx)AU.ctx.resume().catch(()=>{});AU.init();state=prevState;G.hold=false;AU.setMode(pausedMode);show(null);});
 $('bCopy').addEventListener('click',()=>{
   const done=()=>toast('コピーしたよ！');
   try{navigator.clipboard.writeText(lastCopy).then(done).catch(()=>fallbackCopy(done));}catch(e){fallbackCopy(done);}
@@ -1734,7 +1742,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207174030';
+const BUILD='20261207225451';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
@@ -1765,7 +1773,7 @@ function bgmTarget(){
   return 0.22; // プレイ中は小さめ（コインの音が聞こえるように）
 }
 document.addEventListener('pointerdown',()=>AU.init(),{capture:true});
-function frame(now){AU.bgmTo(bgmTarget());let dt=(now-last)/1000;last=now;if(dt>0.05)dt=0.05;if(state!=='paused')update(dt);render();requestAnimationFrame(frame);}
+function frame(now){const pv=(state==='play'||state==='goal')?'flex':'none';if($('pauseBtn').style.display!==pv)$('pauseBtn').style.display=pv;AU.bgmTo(bgmTarget());let dt=(now-last)/1000;last=now;if(dt>0.05)dt=0.05;if(state!=='paused')update(dt);render();requestAnimationFrame(frame);}
 requestAnimationFrame(frame);
 }
 </script>
