@@ -1866,13 +1866,13 @@ function press(){
 }
 function release(){if(G)G.hold=false;}
 let dbgTaps=0,dbgT=0;
-stage.addEventListener('pointerdown',e=>{ // デバッグ：タイトルのさとこを10回タップでシベリアスタート
+stage.addEventListener('pointerdown',e=>{ // デバッグ：タイトルのさとこを10回タップでゴール直前（29,700km）スタート
   if(state!=='title'||e.target.closest('button'))return;
   const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/SCALE,y=(e.clientY-r.top)/SCALE;
   if(Math.hypot(x-W/2,y-(G.y+25))>85)return;
   const now=performance.now();if(now-dbgT>1500)dbgTaps=0;dbgT=now;dbgTaps++;
   if(G)G.exprT=0.4,G.expr='happy';
-  if(dbgTaps>=10){dbgTaps=0;AU.init();toast('デバッグ：シベリアからスタート');startGame('free',3);}
+  if(dbgTaps>=10){dbgTaps=0;AU.init();toast('デバッグ：ゴール直前からスタート');startGame('free',4);const km=GOAL_KM-300;G.dist=km/KM_PER_PX;G.mile=Math.floor(km/1000);G.nextWX=G.dist+W+260;}
 });
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state!=='ready'&&state!=='play'&&state!=='goal')return;e.preventDefault();AU.init();pointers.add(e.pointerId);press();});
 addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size===0)release();});
@@ -1907,7 +1907,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261208004026';
+const BUILD='20261208004108';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
