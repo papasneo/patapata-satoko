@@ -774,7 +774,7 @@ function updateEnemies(dt,px,py,pr){
 function defeat(e,by){if(e.dead)return;if(e.oni&&by!=='kana')return;e.dead=0.01;G.enemyCool=e.oni?12:15;const v=e.oni?40:15;G.coins+=v;ms('coin',v);ms('enemy');popText(e.x,e.y-30,(e.oni?'鬼をたおした！ +':'やっつけた！ +')+v,'#ffe680');burst(e.x,e.y,'#b8a8e8',26,280);sfx('smash');G.shake=0.15;}
 function drawOni(e){
   const bob=Math.sin(e.t*5)*2;
-  if(ok('enemy_oni')){const im=IMG.enemy_oni,h=92,w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2+bob,w,h);ctx.restore();return;}
+  if(ok('enemy_oni')){const im=IMG.enemy_oni,h=92,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,-w/2,-h/2+bob,w,h);return;}
   shape('#d9342b','#4a0a08',5,()=>{ctx.ellipse(0,6+bob,24,26,0,0,Math.PI*2);});
   shape('#f2e6c8','#4a0a08',3,()=>{ctx.moveTo(-14,-14+bob);ctx.lineTo(-10,-32+bob);ctx.lineTo(-5,-16+bob);ctx.moveTo(14,-14+bob);ctx.lineTo(10,-32+bob);ctx.lineTo(5,-16+bob);});
   shape('#2b1a14','#2b1a14',2,()=>{ctx.ellipse(0,-14+bob,20,8,0,Math.PI,0);});
@@ -1958,7 +1958,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261208005219';
+const BUILD='20261208051553';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
