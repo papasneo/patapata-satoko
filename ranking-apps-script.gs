@@ -18,10 +18,10 @@ function json_(o) {
 }
 
 function validBoard_(b) {
-  return b === 'all' || b === 'free' || /^week-\d{1,6}$/.test(b);
+  return b === 'all' || b === 'free' || b === 'hell' || /^week-\d{1,6}$/.test(b);
 }
 
-// board: 'all'（総合：全部の記録）, 'week-番号'（今週のコース）
+// board: 'all'（総合：地獄以外の全部の記録）, 'week-番号'（今週）, 'hell'（地獄専用：地獄に入ってからの距離）
 function ranking_(board, pid) {
   const rows = sheet_().getDataRange().getValues().slice(1);
   const best = {}, names = {};
@@ -29,7 +29,7 @@ function ranking_(board, pid) {
     const id = String(r[1]); if (!id) return;
     names[id] = String(r[2]);                      // 名前は最新のものを使う
     const bd = String(r[3]);
-    if (board !== 'all' && bd !== board) return;
+    if (board === 'all' ? bd === 'hell' : bd !== board) return;   // 総合には地獄ランキングを入れない
     const km = Number(r[4]) || 0;
     if (!best[id] || km > best[id].km) {
       best[id] = { km: km, goal: r[5] === true || String(r[5]).toUpperCase() === 'TRUE', outfit: String(r[7] || '') };
