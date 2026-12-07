@@ -195,7 +195,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
         <dt>上昇気流・下降気流</dt><dd>しばらく上か下に流される</dd>
         <dt>追い風・向かい風</dt><dd>しばらくスピードが上がる／下がる</dd>
         <dt>いじわる雲（敵）</dt><dd>シベリアから先に出てきて、弾を撃ってくる。当たるとぶつかったのと同じ。フィーバー中に体当たりするか、弾をはね返して当てるとやっつけられる</dd>
-        <dt>キラキラ反射バリア</dt><dd>12秒間、敵の弾をはね返す。はね返った弾は敵に飛んでいくよ（障害物は防げない）</dd>
+        <dt>キラキラ反射バリア</dt><dd>敵の弾を1発はね返して、敵に飛ばす（3つまでためられる）。使うまでなくならない。障害物は防げない。小物「キラキラミラー」をつけると、いつも装備して使っても自動で復活するよ</dd>
       </dl>
       <h3>今日のミッション</h3>
       <p>毎日0時に3つ入れ替わるお題。達成するとSatoCoinがもらえるよ。</p>
@@ -204,7 +204,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
       <dl>
         <dt>羽（操作系）</dt><dd>落ちるのがゆっくり、ベロベロでも飛びやすい、当たり判定が小さい、気流や風に流されにくい など</dd>
         <dt>衣装（アイテム系）</dt><dd>フィーバーが長い、バリアやラーメンが出やすい、だいちゃんが長くいる など</dd>
-        <dt>小物（お助け系・2つまで）</dt><dd>スタートダッシュ無敵、コイン磁石、ほろよい長持ち、すき間が広い、どんぶりで復活</dd>
+        <dt>小物（お助け系・2つまで）</dt><dd>スタートダッシュ無敵、コイン磁石、ほろよい長持ち、すき間が広い、どんぶりで復活、反射バリアをいつも装備（キラキラミラー）</dd>
       </dl>
       <h3>カード</h3>
       <p>しあわせの白ふくろうから出るレアカード。<b>4枚までセット</b>できて、セットしたカードの効果が効くよ。同じカードが出るとLvアップ（最大Lv3）。</p>
@@ -343,7 +343,8 @@ const SHOP={
     {id:'penlight',name:'ペンライト',price:400,bonus:5,col:'#b48cf0'},
     {id:'naruto',name:'ナルトのイヤリング',price:500,bonus:5,col:'#ff8fbf'},
     {id:'pendant',name:'オーロラのペンダント',price:800,bonus:10,col:'#5fe8b5'},
-    {id:'donburi',name:'金のどんぶり',price:1500,bonus:10,col:'#e8b923'}]
+    {id:'donburi',name:'金のどんぶり',price:1500,bonus:10,col:'#e8b923'},
+    {id:'mirror',name:'キラキラミラー',price:2000,bonus:0,col:'#ffe066'}]
 };
 const BONUS_CAP=30;
 // ===== 装備とカードの効果（フリーで効く。今週のコースは全員同じ条件） =====
@@ -364,6 +365,7 @@ const BUFF_TXT={
   horoT:v=>'ほろよい・ごきげん +'+v.toFixed(1).replace('.0','')+'秒',
   gap:v=>'すき間が広い +'+Math.round(v)+'px',
   revive:v=>'やられても'+v+'回復活',
+  mirror:v=>'反射バリアをいつも装備（使っても'+(34-5*v)+'秒で復活）',
   windDelay:v=>'風が強くなるのが遅い +'+Math.round(v).toLocaleString()+'km',
   northGap:v=>'シベリア・フィンランドのすき間 +'+Math.round(v)+'px',
   saveChance:v=>'ぶつかっても'+Math.round(v*100)+'%でセーフ',
@@ -375,7 +377,8 @@ const ITEM_BUFF={
   'outfit:basic':[['feverT',1]],'outfit:snow':[['auraFreq',0.12]],'outfit:ramen':[['ramenFreq',0.12]],
   'outfit:idol':[['daiT',2]],'outfit:aurora':[['eventFreq',0.1]],
   'acc:pin':[['startInv',250]],'acc:penlight':[['magnet',8]],'acc:naruto':[['horoT',2]],
-  'acc:pendant':[['gap',4]],'acc:donburi':[['revive',0.5]]};
+  'acc:pendant':[['gap',4]],'acc:donburi':[['revive',0.5]],'acc:mirror':[['mirror',1]]};
+const mirrorCD=()=>Math.max(6,34-5*bf('mirror'));
 const ITEM_MAX=5;
 const CARDS=[
   {id:'cloud',name:'ふわふわ雲',r:'N',b:[['grav',0.03]],ico:'item_aura'},
@@ -542,7 +545,7 @@ function spawnNext(){
     let sp=null;
     if(G.cnt.ramen<=0){sp='ramen';G.cnt.ramen=Math.max(2,Math.round((6+Math.floor(rng()*4))*(1-Math.min(0.6,bf('ramenFreq')))));}
     else if(G.cnt.dai<=0){sp='dai';G.cnt.dai=17+Math.floor(rng()*6);}
-    else if(km>=ENEMY_KM&&(G.cnt.refl--)<=0){sp='reflect';G.cnt.refl=9+Math.floor(rng()*4);}
+    else if(km>=ENEMY_KM&&(G.cnt.refl--)<=0){sp='reflect';G.cnt.refl=12+Math.floor(rng()*5);}
     else if(G.cnt.beer<=0){sp='beer';G.cnt.beer=5+Math.floor(rng()*4);}
     else if(G.cnt.aura<=0){sp='aura';G.cnt.aura=Math.max(2,Math.round((7+Math.floor(rng()*4))*(1-Math.min(0.6,bf('auraFreq')))));}
     if(sp)G.items.push({type:sp,wx:wx+colW+spacing/2,y:clamp(c+(rng()*2-1)*50,130,H-130),taken:false});
@@ -604,7 +607,7 @@ function take(it,ix){
       if(c.max){G.coins+=100;popText(ix,it.y-24,c.name+'（MAX）→ +100','#ffe680');}
       else{popText(ix,it.y-24,c.lv>1?'「'+c.name+'」かぶり！ Lv'+c.lv+'にアップ':'レアカード「'+c.name+'」！',RARITY[c.r].col);G.newCards.push(c);BF=buffs();}
       G.reveal={c,t:0};G.hold=false;sfx(c.r==='SR'?'goal':'aura');burst(ix,it.y,RARITY[c.r].col,30,300);break;}
-    case'reflect':{G.reflect=12;say('キラキラ反射バリア！はね返しちゃうよ');popText(ix,it.y-24,'反射バリア 12秒','#fff6a0');sfx('aura');burst(ix,it.y,'#fff3a0',22,240);ms('reflect');break;}
+    case'reflect':{G.reflect=Math.min(3,G.reflect+1);say('キラキラ反射バリア！はね返しちゃうよ');popText(ix,it.y-24,'反射バリア ×'+G.reflect,'#fff6a0');sfx('aura');burst(ix,it.y,'#fff3a0',22,240);ms('reflect');break;}
     case'rainbow':{G.enemies=[];G.bullets=[];ms('event');ms('sky');G.sky=10+bf('skyT');G.skyAcc=0;G.skyItem=0;G.flash=0.6;G.obs=[];G.items=G.items.filter(x=>x===it);
       G.banner={text:'虹をこえて雲の上へ！ '+Math.round(G.sky)+'秒',t:0};say('雲の上いこっか〜！');sfx('goal');break;}
     case'dai':
@@ -648,7 +651,7 @@ function updateEnemies(dt,px,py,pr){
     b.x+=b.vx*dt;b.y+=b.vy*dt;
     if(b.ref){for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-b.x,e.y-b.y)<30){defeat(e);b.gone=1;}}
     else if(Math.hypot(b.x-px,b.y-py)<pr+8){
-      if(G.reflect>0){const tg=G.enemies.find(e=>!e.dead);const tx=tg?tg.x:W+100,ty=tg?tg.y:b.y,d=Math.hypot(tx-b.x,ty-b.y)||1;b.vx=(tx-b.x)/d*460;b.vy=(ty-b.y)/d*460;b.ref=true;popText(px,py-40,'はね返し！','#fff6a0');sfx('coin');sparkle(b.x,b.y);}
+      if(G.reflect>0){const tg=G.enemies.find(e=>!e.dead);const tx=tg?tg.x:W+100,ty=tg?tg.y:b.y,d=Math.hypot(tx-b.x,ty-b.y)||1;b.vx=(tx-b.x)/d*460;b.vy=(ty-b.y)/d*460;b.ref=true;G.reflect--;G.mirrorT=0;popText(px,py-40,'はね返し！','#fff6a0');sfx('coin');sparkle(b.x,b.y);}
       else{b.gone=1;if(hurt(b.x,b.y))return;}
     }
   }
@@ -779,7 +782,7 @@ function update(dt){
     if(it.type==='coin'&&G.daichan>0){const dx=px-ix,dy=py-it.y,d=Math.hypot(dx,dy);if(d<180&&d>1){const v=520*dt;it.wx+=dx/d*v;it.y+=dy/d*v;ix=it.wx-G.dist;}}
     if(Math.hypot(px-ix,py-it.y)<pr+15+(it.type==='coin'?bf('magnet'):0)+(it.big?18:0))take(it,ix);
   }
-  if(G.reflect>0)G.reflect-=dt;
+  if(bf('mirror')&&G.reflect<1&&state==='play'){G.mirrorT=(G.mirrorT||0)+dt;if(G.mirrorT>=mirrorCD()){G.mirrorT=0;G.reflect=1;popText(SX(),G.y-50,'反射バリア復活！','#fff6a0');sfx('aura');}}
   updateEnemies(dt,px,py,pr);if(state!=='play'&&state!=='goal')return;
   G.obs=G.obs.filter(o=>o.wx-G.dist>-160&&!(o.fly&&o.fly.t>2));
   G.items=G.items.filter(it=>!it.taken&&it.wx-G.dist>-60);
@@ -1244,7 +1247,7 @@ function drawPlayer(){
   const flap=Math.sin(G.t*(fast?22:8))*(fast?0.55:0.38)+(fast?0.15:0);
   if(G.fever>0){const g=ctx.createRadialGradient(x,y+22,8,x,y+22,82);g.addColorStop(0,'rgba(210,140,255,.75)');g.addColorStop(1,'rgba(160,80,255,0)');ctx.fillStyle=g;ctx.beginPath();circ(x,y+22,82);ctx.fill();}
   if(G.reflect>0&&state!=='dying'){ // キラキラ反射バリア
-    ctx.save();ctx.translate(x,y+22);ctx.rotate(G.t*1.5);ctx.globalAlpha=G.reflect<2?(Math.floor(G.t*10)%2?0.4:1):1;
+    ctx.save();ctx.translate(x,y+22);ctx.rotate(G.t*1.5);ctx.globalAlpha=1;
     ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*Math.PI*2;ctx.lineTo(Math.cos(a)*60,Math.sin(a)*60);}ctx.closePath();
     ctx.lineWidth=4;ctx.strokeStyle='rgba(255,224,102,.9)';ctx.stroke();ctx.fillStyle='rgba(255,240,170,.15)';ctx.fill();
     for(let i=0;i<6;i++){const a=i/6*Math.PI*2;star(Math.cos(a)*60,Math.sin(a)*60,4,'#ffffff');}ctx.restore();
@@ -1335,7 +1338,7 @@ function drawHUD(){
   if(G.barrier)x=pill(x,y,'バリア',1,'#b48cf0');
   if(G.fever>0)x=pill(x,y,'フィーバー',G.fever/feverT(),'#ff6fd0');
   if(G.daichan>0)x=pill(x,y,'だいちゃん',G.daichan/daiT(),'#ffcf4a');
-  if(G.reflect>0)x=pill(x,y,'反射',G.reflect/12,'#ffd84a');
+  if(G.reflect>0)x=pill(x,y,'反射×'+G.reflect,1,'#ffd84a');else if(bf('mirror'))x=pill(x,y,'反射じゅんび',(G.mirrorT||0)/mirrorCD(),'#ffe9a0');
   if(G.sky>0)x=pill(x,y,'雲の上',G.sky/(10+bf('skyT')),'#7cc8ff');
   if(G.drunk>0)x=pill(x,y,DRUNK[G.drunk].name+'×'+DRUNK[G.drunk].mul,G.drunkT/DRUNK[G.drunk].t,DRUNK[G.drunk].col);
 }
@@ -1474,7 +1477,7 @@ function startGame(m){
   rng=m==='weekly'?mulberry32(weekId()*7919+12345):mulberry32(Math.floor(Math.random()*1e9));
   AU.stopChorus(0.2);G=makeG();state='ready';show(null);
 }
-function startPlay(){BF=buffs();G.revives=bf('revive');ms('run');state='play';AU.setMode('normal');G.stage={name:AREAS[0].sub,num:1,t:0};say(AREAS[0].line);}
+function startPlay(){BF=buffs();G.revives=bf('revive');if(bf('mirror'))G.reflect=1;ms('run');state='play';AU.setMode('normal');G.stage={name:AREAS[0].sub,num:1,t:0};say(AREAS[0].line);}
 let lastCopy='';
 function endGame(){
   state='result';
@@ -1729,7 +1732,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207172238';
+const BUILD='20261207172457';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
