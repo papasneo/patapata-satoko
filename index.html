@@ -597,7 +597,7 @@ function take(it,ix){
     case'star':{const v=30;G.coins+=v;ms('coin',v);ms('event');popText(ix,it.y-20,'流れ星 +30','#fff6a0');say('流れ星つかまえた！');sfx('goal');for(let i=0;i<4;i++)sparkle(ix,it.y);break;}
     case'crow':{ms('event');ms('card');const c=drawCard();
       if(c.max){G.coins+=100;popText(ix,it.y-24,c.name+'（MAX）→ +100','#ffe680');}
-      else{popText(ix,it.y-24,'レアカード「'+c.name+'」'+(c.lv>1?' Lv'+c.lv:'')+'！',RARITY[c.r].col);G.newCards.push(c);BF=buffs();}
+      else{popText(ix,it.y-24,c.lv>1?'「'+c.name+'」かぶり！ Lv'+c.lv+'にアップ':'レアカード「'+c.name+'」！',RARITY[c.r].col);G.newCards.push(c);BF=buffs();}
       say(c.r==='SR'?'スーパーレア！？天才じゃん！':'カードゲット！');sfx(c.r==='SR'?'goal':'aura');burst(ix,it.y,RARITY[c.r].col,30,300);break;}
     case'rainbow':{ms('event');ms('sky');G.sky=10+bf('skyT');G.skyAcc=0;G.skyItem=0;G.flash=0.6;G.obs=[];G.items=G.items.filter(x=>x===it);
       G.banner={text:'虹をこえて雲の上へ！ '+Math.round(G.sky)+'秒',t:0};say('雲の上いこっか〜！');sfx('goal');break;}
@@ -1462,7 +1462,7 @@ function renderCloset(){
   const g=$('cGrid');g.textContent='';
   if(clTab==='card'){
     const own=CARDS.filter(c=>SAVE.cards[c.id]).length;
-    $('cBonus').textContent='セット中 '+SAVE.cardSet.length+'/'+CARD_SLOTS+'枚（効くのはセットしたカードだけ）　図鑑 '+own+'/'+CARDS.length;
+    $('cBonus').textContent='セット中 '+SAVE.cardSet.length+'/'+CARD_SLOTS+'枚・図鑑 '+own+'/'+CARDS.length+'　Lvアップは、宝箱カラスから同じカードがもう1枚出たとき';
     for(const c of CARDS){
       const lv=SAVE.cards[c.id]||0,d=document.createElement('div');d.className='it card-it'+(lv?' eq':'');d.style.borderColor=lv?RARITY[c.r].col:'';
       const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');
@@ -1475,7 +1475,8 @@ function renderCloset(){
       d.appendChild(cv);
       const nm=document.createElement('div');nm.className='nm';nm.textContent=lv?c.name:'？？？';d.appendChild(nm);
       const ef=document.createElement('div');ef.className='ef';ef.textContent=lv?buffText(c.b,lv)+'（Lv'+lv+'/'+CARD_MAX+'）':RARITY[c.r].nm;d.appendChild(ef);
-      if(lv){const on=SAVE.cardSet.includes(c.id),b=document.createElement('button');b.className=on?'mini on':'mini';b.textContent=on?'セット中':'セットする';
+      if(lv){const nx=document.createElement('div');nx.className='ef';nx.style.color='#c2407e';nx.textContent=lv>=CARD_MAX?'Lv MAX！':'同じカードをあと1枚でLv'+(lv+1);d.appendChild(nx);
+        const on=SAVE.cardSet.includes(c.id),b=document.createElement('button');b.className=on?'mini on':'mini';b.textContent=on?'セット中':'セットする';
         if(on)d.classList.add('eq');else d.classList.remove('eq');
         b.addEventListener('click',()=>{AU.init();if(on)SAVE.cardSet=SAVE.cardSet.filter(x=>x!==c.id);else{if(SAVE.cardSet.length>=CARD_SLOTS){toast('カードは4枚まで。どれかはずしてね');return;}SAVE.cardSet.push(c.id);}sfx('coin');store();renderCloset();});
         d.appendChild(b);}
@@ -1567,7 +1568,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207022839';
+const BUILD='20261207102647';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
