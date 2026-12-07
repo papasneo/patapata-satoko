@@ -74,6 +74,31 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .it .ef{font-size:.66em;font-weight:700;color:#8a6bb8}
 .mini{font:inherit;font-weight:800;border:none;border-radius:99em;padding:.4em .5em;width:100%;font-size:.72em;color:#fff;background:#8a5fd8;cursor:pointer;min-height:2.4em}
 .mini.buy{background:#ff7ab8}.mini.up{background:#f0a400;margin-top:.25em}.mini.off{background:#c9bfdc}.mini.on{background:#fff;color:#c2407e;border:.12em solid #ff7ab8}
+.stats{display:flex;gap:.4em;width:100%;justify-content:center}
+.st{flex:1;background:rgba(255,255,255,.88);border-radius:.9em;padding:.35em .2em .3em;text-align:center;box-shadow:0 .15em 0 rgba(107,69,176,.3);line-height:1.15;color:#6b45b0}
+.st b{font-size:1.05em;color:#4a2d8a}.st small{font-size:.7em;margin-left:.1em}
+.st-l{display:block;font-size:.62em;font-weight:800;color:#c2407e;letter-spacing:.05em}
+.go-btn{position:relative;overflow:hidden;width:100%;padding:.45em 1em .5em;display:flex;flex-direction:column;align-items:center;animation:goPulse 1.6s ease-in-out infinite}
+.go-btn small{font-size:.5em;opacity:.95;font-weight:800;margin-top:-.1em}
+.go-in{display:flex;align-items:center;gap:.35em;font-size:1.15em;text-shadow:0 .08em 0 rgba(170,40,110,.45)}
+.go-wing{display:inline-block;width:1.2em;height:1em;background:center/contain no-repeat;filter:drop-shadow(0 .05em 0 rgba(170,40,110,.5));animation:flap .35s ease-in-out infinite alternate}
+@keyframes flap{to{transform:translateY(-.12em) rotate(-12deg)}}
+.go-wing.r{animation-name:flapR}@keyframes flapR{from{transform:scaleX(-1)}to{transform:scaleX(-1) translateY(-.12em) rotate(-12deg)}}
+.go-shine{position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.65),rgba(255,255,255,0));transform:skewX(-20deg);animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+@keyframes goPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:.45em;width:100%}
+.tile{position:relative;font:inherit;font-weight:800;border:none;border-radius:1em;padding:.4em .5em;display:flex;align-items:center;gap:.4em;color:#fff;cursor:pointer;touch-action:manipulation;min-height:3.3em;text-align:left;box-shadow:0 .22em 0 rgba(0,0,0,.18),0 .4em .8em rgba(60,30,110,.25)}
+.tile:active{transform:translateY(.15em);box-shadow:0 .07em 0 rgba(0,0,0,.18)}
+.t-closet{background:linear-gradient(135deg,#b48cff,#7d55e0)}
+.t-rank{background:linear-gradient(135deg,#ffd35c,#f39a1f)}
+.t-ms{background:linear-gradient(135deg,#6fdcc4,#2fa596)}
+.t-how{background:linear-gradient(135deg,#8fc8ff,#4c8ff0)}
+.ti{flex:none;width:2.3em;height:2.3em;border-radius:.7em;background:rgba(255,255,255,.3) center/contain no-repeat;display:flex;align-items:center;justify-content:center}
+.ti-emoji{font-size:1.4em;width:1.65em;height:1.65em}
+.tt{font-size:.82em;line-height:1.2;text-shadow:0 .08em 0 rgba(0,0,0,.2)}
+.tt b{display:block;font-size:1.05em}
+.badge{position:absolute;top:-.35em;right:-.25em;background:#ff4f8b;color:#fff;border-radius:99em;min-width:1.4em;height:1.4em;font-size:.8em;display:flex;align-items:center;justify-content:center;border:.15em solid #fff;animation:goPulse 1s infinite}
 .row2{display:flex;gap:.5em;width:100%;justify-content:center}
 .row2 .btn{min-width:0;flex:1;white-space:nowrap;font-size:.8em;padding:.75em .2em}
 .row2 #bCloset{flex:1.35}
@@ -138,11 +163,19 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <div class="tag" id="tagLine">めざせ、北欧のオーロラ！</div>
   </div>
   <div class="bottom">
-    <button class="btn big" id="bFree">とぶ！</button>
+    <div class="stats">
+      <div class="st"><span class="st-l">ベスト</span><b id="tBest">0</b><small>km</small></div>
+      <div class="st"><span class="st-l">今週</span><b id="tWeek">0</b><small>km</small></div>
+      <div class="st"><span class="st-l">SatoCoin</span><b id="tCoin">0</b></div>
+    </div>
+    <button class="btn big go-btn" id="bFree"><span class="go-shine"></span><span class="go-in"><i class="go-wing l" data-img="wing"></i>とぶ！<i class="go-wing r" data-img="wing"></i></span><small id="goSub">めざせ、オーロラ！</small></button>
     <button class="btn" id="bWeek" style="display:none">今週のコース<small id="weekLbl"></small></button>
-    <div class="row2"><button class="btn ghost" id="bCloset">きせかえ・強化</button><button class="btn ghost" id="bRank">ランキング</button><button class="btn ghost" id="bHow">あそびかた</button></div>
-    <div class="info">ベスト <b id="tBest">0</b>km ／ 今週 <b id="tWeek">0</b>km ／ <span class="coin">S</span> <b id="tCoin">0</b></div>
-    <button class="ms-btn" id="bMs">今日のミッション 0/3</button>
+    <div class="tiles">
+      <button class="tile t-closet" id="bCloset"><span class="ti" data-img="wing_rainbow"></span><span class="tt">きせかえ<br>強化</span></button>
+      <button class="tile t-rank" id="bRank"><span class="ti ti-emoji">👑</span><span class="tt">ランキング</span></button>
+      <button class="tile t-ms" id="bMs"><span class="ti" data-img="card_map"></span><span class="tt">ミッション <b id="msCnt">0/3</b></span><span class="badge" id="msBadge" style="display:none">!</span></button>
+      <button class="tile t-how" id="bHow"><span class="ti" data-img="dai"></span><span class="tt">あそびかた</span></button>
+    </div>
   </div>
 </div>
 
@@ -1611,6 +1644,8 @@ function render(){
 function show(id){for(const s of ['title','result','pause','closet','how','rank','first','missions','warp','goalres'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
 function refreshTitle(){
   const wid=weekId();if(SAVE.weekId!==wid){SAVE.weekId=wid;SAVE.weekBest=0;store();}
+  $('goSub').textContent=SAVE.best>=GOAL_KM?'地獄の延長戦が待ってる…！':SAVE.best>0?'ベスト '+SAVE.best.toLocaleString()+'km をこえよう！':'めざせ、北欧のオーロラ！';
+  for(const t of document.querySelectorAll('[data-img]')){const k=t.dataset.img;if(window.ASSETS&&window.ASSETS[k])t.style.backgroundImage='url('+window.ASSETS[k]+')';}
   $('tBest').textContent=SAVE.best.toLocaleString();$('tWeek').textContent=SAVE.weekBest.toLocaleString();$('tCoin').textContent=SAVE.coins.toLocaleString();
   $('weekLbl').textContent='ランキング用・'+weekLabel(wid)+'〜 みんな同じコース';
 }
@@ -1750,7 +1785,7 @@ function msResult(){
 }
 function renderMs(){
   const M=msToday(),done=M.list.filter(m=>m.done).length;
-  $('bMs').innerHTML='今日のミッション <b>'+done+'/3</b>'+(done===3?' クリア！':'');
+  $('msCnt').textContent=done===3?'クリア！':done+'/3';$('msBadge').style.display=done<3?'flex':'none';
   $('msList').innerHTML=M.list.map(m=>{const d=MISSIONS.find(x=>x.id===m.id);const f=Math.min(1,m.p/d.n);
     return '<div class="ms-row'+(m.done?' done':'')+'"><div class="ms-t">'+(m.done?'✓ ':'')+escH(d.t)+'</div><div class="ms-bar"><i style="width:'+(f*100).toFixed(0)+'%"></i></div><div class="ms-n">'+(d.max?(m.done?'達成':m.p.toLocaleString()+'/'+d.n.toLocaleString()+'km'):m.p.toLocaleString()+'/'+d.n.toLocaleString())+'　<b>S '+d.r+'</b></div></div>';}).join('');
 }
@@ -1907,7 +1942,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261208004108';
+const BUILD='20261208004334';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
