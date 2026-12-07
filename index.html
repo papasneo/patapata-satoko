@@ -640,8 +640,9 @@ function take(it,ix){
 
 function drawWarp(){let tot=0;for(const w of WARPS)tot+=w.w;let r=Math.random()*tot;for(const w of WARPS){r-=w.w;if(r<=0){SAVE.warp[w.id]=(SAVE.warp[w.id]||0)+1;store();return Object.assign({warp:true,r:w.a>=3?'SR':'R',n:SAVE.warp[w.id]},w);}}}
 function drawCard(){
-  let tot=0;for(const c of CARDS)tot+=RARITY[c.r].w/CARDS.filter(x=>x.r===c.r).length;
-  let r=Math.random()*tot,pick=CARDS[0];for(const c of CARDS){r-=RARITY[c.r].w/CARDS.filter(x=>x.r===c.r).length;if(r<=0){pick=c;break;}}
+  const wt=c=>RARITY[c.r].w/CARDS.filter(x=>x.r===c.r).length*((SAVE.cards[c.id]||0)>=CARD_MAX?0.15:1); // Lv MAXのカードは出にくい
+  let tot=0;for(const c of CARDS)tot+=wt(c);
+  let r=Math.random()*tot,pick=CARDS[0];for(const c of CARDS){r-=wt(c);if(r<=0){pick=c;break;}}
   const cur=SAVE.cards[pick.id]||0;if(cur>=CARD_MAX)return Object.assign({max:true},pick);
   SAVE.cards[pick.id]=cur+1;if(!cur&&SAVE.cardSet.length<CARD_SLOTS)SAVE.cardSet.push(pick.id);store();return Object.assign({lv:cur+1},pick);
 }
@@ -1810,7 +1811,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207231736';
+const BUILD='20261207232007';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
