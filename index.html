@@ -200,7 +200,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
         <dt>上昇気流・下降気流</dt><dd>しばらく上か下に流される</dd>
         <dt>追い風・向かい風</dt><dd>しばらくスピードが上がる／下がる</dd>
         <dt>いじわる雲（敵）</dt><dd>シベリアから先に出てきて、弾を撃ってくる。当たるとぶつかったのと同じ。フィーバー中に体当たりするか、弾をはね返して当てるとやっつけられる</dd>
-        <dt>キラキラ反射バリア</dt><dd>敵の弾を1発はね返して、敵に飛ばす（3つまでためられる）。使うまでなくならない。障害物は防げない。小物「キラキラミラー」をつけると、いつも装備して使っても自動で復活するよ</dd>
+        <dt>キラキラ反射バリア</dt><dd>敵の弾を1発はね返して、敵に<b>必ず当てる</b>（3つまでためられる）。敵を倒すと15秒は次の敵が出てこない。使うまでなくならない。障害物は防げない。小物「キラキラミラー」をつけると、いつも装備して使っても自動で復活するよ</dd>
       </dl>
       <h3>今日のミッション</h3>
       <p>毎日0時に3つ入れ替わるお題。達成するとSatoCoinがもらえるよ。</p>
@@ -659,6 +659,7 @@ function hurt(fromX,fromY){ // 弾に当たったとき（障害物と同じあ�
   die();return true;
 }
 function updateEnemies(dt,px,py,pr){
+  if(G.enemyCool>0)G.enemyCool-=dt;
   for(const e of G.enemies){
     e.t+=dt;
     if(e.dead){e.dead+=dt;e.y+=200*dt;continue;}
@@ -671,16 +672,19 @@ function updateEnemies(dt,px,py,pr){
   }
   for(const b of G.bullets){
     b.x+=b.vx*dt;b.y+=b.vy*dt;
-    if(b.ref){for(const e of G.enemies)if(!e.dead&&Math.hypot(e.x-b.x,e.y-b.y)<30){defeat(e);b.gone=1;}}
+    if(b.ref){ // はね返した弾は敵を追いかけて必ず当たる
+      if(!b.tg||b.tg.dead||!G.enemies.includes(b.tg))b.tg=G.enemies.find(e=>!e.dead);
+      if(b.tg){const dx=b.tg.x-b.x,dy=b.tg.y-b.y,d=Math.hypot(dx,dy)||1;b.vx=dx/d*560;b.vy=dy/d*560;if(d<34){defeat(b.tg);b.gone=1;}}
+    }
     else if(Math.hypot(b.x-px,b.y-py)<pr+8){
-      if(G.reflect>0){const tg=G.enemies.find(e=>!e.dead);const tx=tg?tg.x:W+100,ty=tg?tg.y:b.y,d=Math.hypot(tx-b.x,ty-b.y)||1;b.vx=(tx-b.x)/d*460;b.vy=(ty-b.y)/d*460;b.ref=true;G.reflect--;G.mirrorT=0;popText(px,py-40,'はね返し！','#fff6a0');sfx('coin');sparkle(b.x,b.y);}
+      if(G.reflect>0){const tg=G.enemies.find(e=>!e.dead);const tx=tg?tg.x:W+100,ty=tg?tg.y:b.y,d=Math.hypot(tx-b.x,ty-b.y)||1;b.vx=(tx-b.x)/d*560;b.vy=(ty-b.y)/d*560;b.ref=true;b.tg=tg;G.reflect--;G.mirrorT=0;popText(px,py-40,'はね返し！','#fff6a0');sfx('coin');sparkle(b.x,b.y);}
       else{b.gone=1;if(hurt(b.x,b.y))return;}
     }
   }
   G.bullets=G.bullets.filter(b=>!b.gone&&b.x>-30&&b.x<W+40&&b.y>-30&&b.y<H+30);
   G.enemies=G.enemies.filter(e=>e.x<W+90&&!(e.dead>1.2));
 }
-function defeat(e){if(e.dead)return;e.dead=0.01;G.coins+=15;ms('coin',15);ms('enemy');popText(e.x,e.y-30,'やっつけた！ +15','#ffe680');burst(e.x,e.y,'#b8a8e8',26,280);sfx('smash');G.shake=0.15;}
+function defeat(e){if(e.dead)return;e.dead=0.01;G.enemyCool=15;G.coins+=15;ms('coin',15);ms('enemy');popText(e.x,e.y-30,'やっつけた！ +15','#ffe680');burst(e.x,e.y,'#b8a8e8',26,280);sfx('smash');G.shake=0.15;}
 function drawEnemy(e){
   ctx.save();ctx.translate(e.x,e.y);if(e.dead){ctx.globalAlpha=Math.max(0,1-e.dead);ctx.rotate(e.dead*6);}
   const bob=Math.sin(e.t*5)*2;
@@ -797,7 +801,7 @@ function update(dt){
     if(it.taken)continue;
     if(it.vx!==undefined&&it.wx-G.dist<W+60){it.wx+=it.vx*dt;if(it.vy)it.y+=it.vy*dt;if(it.type==='star'&&it.y>H*0.75)it.vy=-Math.abs(it.vy)*0.3;if(it.type==='crow'){it.ph+=dt*3;it.y+=Math.sin(it.ph)*60*dt;if(it.wx-G.dist>W*0.62)it.vx=Math.min(it.vx,speedNow()-60);}}
     let ix=it.wx-G.dist;
-    if(it.type==='enemyT'){if(ix<W+30){it.taken=true;spawnEnemy(it.lv);}continue;}
+    if(it.type==='enemyT'){if(ix<W+30){it.taken=true;if(!(G.enemyCool>0))spawnEnemy(it.lv);}continue;} // 倒してから15秒は出てこない
     if(it.trigger){if(ix<px){it.taken=true;
       if(it.type==='hwind'){G.hw=4;G.hwDir=it.dir;G.banner={text:it.dir>0?'追い風！ スピードアップ':'向かい風！ スピードダウン',t:0};say(it.dir>0?'追い風きた〜！':'うう、向かい風…！');sfx('area');}
       else if(it.type==='gust'){G.gust=4;G.gustDir=it.dir;G.banner={text:it.dir<0?'上昇気流！ 上に流されるよ':'下降気流！ 下に流されるよ',t:0};say(it.dir<0?'うわっ、浮く〜！':'わわっ、落ちる〜！');sfx('area');}
@@ -1787,7 +1791,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207231142';
+const BUILD='20261207231505';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
