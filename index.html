@@ -1907,7 +1907,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261208003917';
+const BUILD='20261208004026';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
@@ -1935,7 +1935,7 @@ function bgmTarget(){
   if(state==='title'||state==='closet'||state==='result')return 0.7;
   if(state==='dying')return 0.12;
   if(G&&(G.cutin>0||G.fever>0||state==='goal'))return 0; // フィーバー中はサビ、ゴールはオーロラ
-  return 0.22; // プレイ中は小さめ（コインの音が聞こえるように）
+  return 0.7; // プレイ中もタイトルと同じ音量（フィーバーのサビで急に大きく感じないように）
 }
 document.addEventListener('pointerdown',()=>AU.init(),{capture:true});
 function frame(now){const pv=(state==='play'||state==='goal')?'flex':'none';if($('pauseBtn').style.display!==pv)$('pauseBtn').style.display=pv;AU.bgmTo(bgmTarget());let dt=(now-last)/1000;last=now;if(dt>0.05)dt=0.05;if(state!=='paused')update(dt);render();requestAnimationFrame(frame);}
