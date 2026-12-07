@@ -55,7 +55,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .r-row{font-size:.92em;font-weight:700}
 .new{display:none;color:#fff;background:#ff6fae;border-radius:.4em;padding:0 .4em;margin-left:.3em;font-size:.8em}
 .r-line{font-weight:800;color:#6b45b0;background:#f3ecff;border-radius:1em;padding:.45em .9em;font-size:.95em;margin:.2em 0}
-#pauseBtn{position:absolute;top:.7em;right:3.5em;width:2.4em;height:2.4em;border-radius:50%;border:none;background:rgba(255,255,255,.85);z-index:6;cursor:pointer;box-shadow:0 .15em 0 rgba(107,69,176,.4);display:flex;align-items:center;justify-content:center;gap:.28em}
+#pauseBtn{position:absolute;top:.7em;right:3.75em;width:2.4em;height:2.4em;border-radius:50%;border:none;background:rgba(255,255,255,.85);z-index:6;cursor:pointer;box-shadow:0 .15em 0 rgba(107,69,176,.4);display:flex;align-items:center;justify-content:center;gap:.28em}
 #pauseBtn i{display:block;width:.32em;height:1em;border-radius:.1em;background:#6b45b0}
 #mute{position:absolute;top:.7em;right:.7em;width:2.4em;height:2.4em;border-radius:50%;border:none;background:rgba(255,255,255,.85);font-size:1em;z-index:6;cursor:pointer;box-shadow:0 .15em 0 rgba(107,69,176,.4)}
 #closet{justify-content:flex-end;padding:0}
@@ -89,6 +89,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .hw-t th{white-space:nowrap;background:#f3ecff;color:#6b45b0;padding:.4em .5em;text-align:left;vertical-align:top;border-bottom:.1em solid #fff}
 .hw-t td{padding:.4em .5em;border-bottom:.1em solid #f0e8fb}
 #first{justify-content:center;background:rgba(40,20,70,.35)}
+#warp{justify-content:center;background:rgba(40,20,70,.35)}
 #missions{justify-content:center;background:rgba(40,20,70,.35)}
 .ms-btn{font:inherit;font-size:.82em;font-weight:800;border:none;border-radius:99em;padding:.55em 1.2em;background:rgba(255,255,255,.9);color:#c2407e;box-shadow:0 .2em 0 rgba(194,64,126,.35);cursor:pointer;min-height:2.6em}
 .ms-btn b{color:#6b45b0}
@@ -210,6 +211,8 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
         <dt>衣装（アイテム系）</dt><dd>フィーバーが長い、バリアやラーメンが出やすい、だいちゃんが長くいる など</dd>
         <dt>小物（お助け系・2つまで）</dt><dd>スタートダッシュ無敵、コイン磁石、ほろよい長持ち、すき間が広い、どんぶりで復活、反射バリアをいつも装備（キラキラミラー）</dd>
       </dl>
+      <h3>ステージカード</h3>
+      <p>しあわせの白ふくろうの宝箱から、たまに「関空カード」「シベリアカード」などが出るよ。「とぶ！」を押したときに使うと、そのステージからスタートできる。1回使うとなくなって、その記録はランキング対象外。</p>
       <h3>カード</h3>
       <p>しあわせの白ふくろうから出るレアカード。<b>4枚までセット</b>できて、セットしたカードの効果が効くよ。同じカードが出るとLvアップ（最大Lv3）。</p>
       <p>強化しながら、すこしずつオーロラに近づこう！ 装備とカードの効果は「とぶ！」で効いて、<b>今週のコースは全員同じ条件</b>（効果なし）だよ。</p>
@@ -241,6 +244,14 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <div class="nm-row" style="display:flex"><input id="firstIn" maxlength="12" placeholder="なまえ" autocomplete="nickname"></div>
     <button class="btn big" id="firstOk">これでいく！</button>
     <button class="btn ghost" id="firstSkip" style="font-size:.8em;min-width:0">あとで</button>
+  </div>
+</div>
+<div id="warp" class="screen">
+  <div class="card">
+    <div class="r-title">どこからスタート？</div>
+    <div style="font-size:.8em;font-weight:700;color:#8a6bb8">ステージカードを使うと、そのステージから始められるよ（1回使うとなくなる・ランキング対象外）</div>
+    <div id="warpList" style="width:100%;display:flex;flex-direction:column;gap:.55em;align-items:center"></div>
+    <button class="btn ghost" id="bWarpBack">もどる</button>
   </div>
 </div>
 <div id="missions" class="screen">
@@ -397,8 +408,13 @@ const CARDS=[
   {id:'jug',name:'金のジョッキ',r:'SR',b:[['drunkWob',0.25]],ico:'ico_beer'},
   {id:'rainbow',name:'虹のかけら',r:'SR',b:[['rainbowFreq',0.2],['skyT',1.5]],ico:'item_aura'},
   {id:'luck',name:'しあわせの湯気',r:'SR',b:[['saveChance',0.06]],ico:'ico_donburi'}];
+const WARPS=[ // ステージカード（使い切り）：そのステージからスタートできる
+  {id:'kanku',a:1,name:'関空カード',w:45,bg:'bg_kanku'},
+  {id:'kumo',a:2,name:'雲の上カード',w:30,bg:'bg_kumo'},
+  {id:'siberia',a:3,name:'シベリアカード',w:17,bg:'bg_siberia'},
+  {id:'finland',a:4,name:'フィンランドカード',w:8,bg:'bg_finland'}];
 const CARD_MAX=3, RARITY={N:{w:60,col:'#9ab6d6',nm:'ノーマル'},R:{w:30,col:'#f0b93a',nm:'レア'},SR:{w:10,col:'#ff6fd0',nm:'スーパーレア'}};
-SAVE.lv=SAVE.lv||{};SAVE.cards=SAVE.cards||{};
+SAVE.lv=SAVE.lv||{};SAVE.cards=SAVE.cards||{};SAVE.warp=SAVE.warp||{};
 const CARD_SLOTS=4;
 if(!SAVE.cardSet)SAVE.cardSet=Object.keys(SAVE.cards).slice(0,CARD_SLOTS); // セットしたカードだけ効く（4枚まで）
 if(SAVE.up){ // 旧「強化」タブの払い戻し
@@ -607,8 +623,9 @@ function take(it,ix){
       say(lines[lv]);popText(ix,it.y-24,d.name+'！ コイン×'+d.mul,'#ffd0a0');sfx(lv===3?'pop':'coin');setExpr('happy',1);
       burst(ix,it.y,'#ffe08a',18,220);if(lv===3)G.shake=0.25;G.drunkSafe=true;break;}
     case'star':{const v=30;G.coins+=v;ms('coin',v);ms('event');popText(ix,it.y-20,'流れ星 +30','#fff6a0');say('流れ星つかまえた！');sfx('goal');for(let i=0;i<4;i++)sparkle(ix,it.y);break;}
-    case'crow':{ms('event');ms('card');const c=drawCard();
-      if(c.max){G.coins+=100;popText(ix,it.y-24,c.name+'（MAX）→ +100','#ffe680');}
+    case'crow':{ms('event');ms('card');const c=Math.random()<0.3?drawWarp():drawCard();
+      if(c.warp){popText(ix,it.y-24,'ステージカード「'+c.name+'」！','#7dffc4');G.newCards.push(c);}
+      else if(c.max){G.coins+=100;popText(ix,it.y-24,c.name+'（MAX）→ +100','#ffe680');}
       else{popText(ix,it.y-24,c.lv>1?'「'+c.name+'」かぶり！ Lv'+c.lv+'にアップ':'レアカード「'+c.name+'」！',RARITY[c.r].col);G.newCards.push(c);BF=buffs();}
       G.reveal={c,t:0};G.hold=false;sfx(c.r==='SR'?'goal':'aura');burst(ix,it.y,RARITY[c.r].col,30,300);break;}
     case'reflect':{G.reflect=Math.min(3,G.reflect+1);say('キラキラ反射バリア！はね返しちゃうよ');popText(ix,it.y-24,'反射バリア ×'+G.reflect,'#fff6a0');sfx('aura');burst(ix,it.y,'#fff3a0',22,240);ms('reflect');break;}
@@ -620,6 +637,7 @@ function take(it,ix){
   }
 }
 
+function drawWarp(){let tot=0;for(const w of WARPS)tot+=w.w;let r=Math.random()*tot;for(const w of WARPS){r-=w.w;if(r<=0){SAVE.warp[w.id]=(SAVE.warp[w.id]||0)+1;store();return Object.assign({warp:true,r:w.a>=3?'SR':'R',n:SAVE.warp[w.id]},w);}}}
 function drawCard(){
   let tot=0;for(const c of CARDS)tot+=RARITY[c.r].w/CARDS.filter(x=>x.r===c.r).length;
   let r=Math.random()*tot,pick=CARDS[0];for(const c of CARDS){r-=RARITY[c.r].w/CARDS.filter(x=>x.r===c.r).length;if(r<=0){pick=c;break;}}
@@ -1167,7 +1185,7 @@ function drawStar(x,y,t,it){
   star(x,y,16+Math.sin(t*12)*3,'#fff3a0');star(x,y,8,'#ffffff');ctx.restore();
 }
 function drawReveal(){ // カード獲得の演出
-  const R=G.reveal,c=R.c,p=easeOut(clamp(R.t/0.5,0,1)),col=RARITY[c.r].col;
+  const R=G.reveal,c=R.c,p=easeOut(clamp(R.t/0.5,0,1)),col=c.warp?'#5fd8a0':RARITY[c.r].col;
   ctx.save();ctx.fillStyle='rgba(30,10,60,'+(0.78*p).toFixed(2)+')';ctx.fillRect(0,0,W,H);
   ctx.translate(W/2,H*0.47);
   ctx.save();ctx.rotate(R.t*0.4);for(let i=0;i<16;i++){ctx.rotate(Math.PI/8);ctx.fillStyle=i%2?'rgba(255,240,160,.16)':'rgba(255,255,255,.08)';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(-40,-H);ctx.lineTo(40,-H);ctx.closePath();ctx.fill();}ctx.restore();
@@ -1178,14 +1196,15 @@ function drawReveal(){ // カード獲得の演出
   if(c.r==='SR'){const g=ctx.createLinearGradient(-cw/2,-ch/2,cw/2,ch/2);['#ff8fd0','#ffd66b','#8fffd0','#8fc8ff','#c89bff'].forEach((k,i)=>g.addColorStop(i/4,k));ctx.fillStyle=g;ctx.beginPath();rrPath(-cw/2,-ch/2,cw,ch,18);ctx.fill();}
   ctx.fillStyle='#fffaf3';ctx.beginPath();rrPath(-cw/2+10,-ch/2+10,cw-20,ch-20,12);ctx.fill();
   const aw=cw-36,ay=-ch/2+44;
-  if(ok('card_'+c.id)){ctx.save();ctx.beginPath();rrPath(-aw/2,ay,aw,aw,10);ctx.clip();ctx.drawImage(IMG['card_'+c.id],-aw/2,ay,aw,aw);ctx.restore();}
+  if(c.warp&&ok(c.bg)){const im=IMG[c.bg],ih=im.naturalHeight;ctx.save();ctx.beginPath();rrPath(-aw/2,ay,aw,aw,10);ctx.clip();ctx.drawImage(im,(im.naturalWidth-ih)/2,0,ih,ih,-aw/2,ay,aw,aw);ctx.restore();}
+  else if(ok('card_'+c.id)){ctx.save();ctx.beginPath();rrPath(-aw/2,ay,aw,aw,10);ctx.clip();ctx.drawImage(IMG['card_'+c.id],-aw/2,ay,aw,aw);ctx.restore();}
   ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.font='900 15px '+FONT;otext(RARITY[c.r].nm,0,-ch/2+27,'#fff',col,5);
+  ctx.font='900 15px '+FONT;otext(c.warp?'ステージカード':RARITY[c.r].nm,0,-ch/2+27,'#fff',col,5);
   ctx.font='900 20px '+FONT;ctx.fillStyle=INK;ctx.fillText(c.name,0,ay+aw+24);
   ctx.font='bold 13px '+FONT;ctx.fillStyle='#8a4bb0';
-  const lv=c.max?CARD_MAX:c.lv;const lines=buffText(c.b,lv).split('／');lines.forEach((l,i)=>{const w=ctx.measureText(l).width;ctx.save();if(w>cw-30)ctx.font='bold '+Math.floor(13*(cw-30)/w)+'px '+FONT;ctx.fillText(l,0,ay+aw+50+i*18);ctx.restore();});
+  const lv=c.max?CARD_MAX:c.lv;const lines=c.warp?['「'+AREAS[c.a].sub+'」から1回スタートできる']:buffText(c.b,lv).split('／');lines.forEach((l,i)=>{const w=ctx.measureText(l).width;ctx.save();if(w>cw-30)ctx.font='bold '+Math.floor(13*(cw-30)/w)+'px '+FONT;ctx.fillText(l,0,ay+aw+50+i*18);ctx.restore();});
   ctx.font='900 14px '+FONT;ctx.fillStyle='#c2407e';
-  ctx.fillText(c.max?'Lv MAX！ かわりに +100 SatoCoin':c.lv>1?'かぶり！ Lv'+c.lv+'にアップ':'NEW！ Lv1',0,ch/2-26);
+  ctx.fillText(c.warp?'所持 ×'+c.n:c.max?'Lv MAX！ かわりに +100 SatoCoin':c.lv>1?'かぶり！ Lv'+c.lv+'にアップ':'NEW！ Lv1',0,ch/2-26);
   ctx.restore();
   if(R.t>0.5){for(let i=0;i<3;i++)if(Math.random()<0.3)sparkle(W/2+(Math.random()-0.5)*cw,H*0.47+(Math.random()-0.5)*ch);}
   if(R.t>0.9){ctx.save();ctx.globalAlpha=0.6+0.4*Math.sin(R.t*5);ctx.textAlign='center';ctx.font='bold 14px '+FONT;otext('タップでつづける',W/2,H*0.47+ch/2*(0.6+0.4*p)+28,'#fff',INK,4);ctx.restore();}
@@ -1469,7 +1488,7 @@ function render(){
 }
 
 // ===== 画面遷移 =====
-function show(id){for(const s of ['title','result','pause','closet','how','rank','first','missions'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
+function show(id){for(const s of ['title','result','pause','closet','how','rank','first','missions','warp'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
 function refreshTitle(){
   const wid=weekId();if(SAVE.weekId!==wid){SAVE.weekId=wid;SAVE.weekBest=0;store();}
   $('tBest').textContent=SAVE.best.toLocaleString();$('tWeek').textContent=SAVE.weekBest.toLocaleString();$('tCoin').textContent=SAVE.coins.toLocaleString();
@@ -1478,12 +1497,20 @@ function refreshTitle(){
 if(window.ASSETS&&window.ASSETS.title_logo){$('logoImg').src=window.ASSETS.title_logo;$('logoImg').style.display='block';$('logoTxt').style.display='none';}
 if(XMAS)$('tagLine').textContent='メリークリスマス！ オーロラへ飛ぼう';
 function showTitle(){setTimeout(()=>{try{renderMs();}catch(e){}},0);AU.stopChorus(0.2);rng=Math.random;G=makeG();state='title';AU.setMode('off');refreshTitle();show('title');}
-function startGame(m){
+function startGame(m,wa){
   mode=m;
   rng=m==='weekly'?mulberry32(weekId()*7919+12345):mulberry32(Math.floor(Math.random()*1e9));
-  AU.stopChorus(0.2);G=makeG();state='ready';show(null);
+  AU.stopChorus(0.2);G=makeG();
+  if(wa&&m==='free'){const km=AREAS[wa].km;G.dist=km/KM_PER_PX;G.area=wa;G.prevArea=wa;G.areaFade=1;G.mile=Math.floor(km/1000);G.nextWX=G.dist+W+260;G.warpStart=wa;}
+  state='ready';show(null);
 }
-function startPlay(){BF=buffs();G.revives=bf('revive');if(bf('mirror'))G.reflect=1;ms('run');state='play';AU.setMode('normal');G.stage={name:AREAS[0].sub,num:1,t:0};say(AREAS[0].line);}
+function askStart(m){ // ステージカードを持っていたら、どこから始めるか選ぶ
+  if(m!=='free'||!WARPS.some(w=>SAVE.warp[w.id]>0)){startGame(m);return;}
+  $('warpList').innerHTML='<button class="btn big" data-w="">梅田からスタート</button>'+WARPS.filter(w=>SAVE.warp[w.id]>0).map(w=>'<button class="btn" data-w="'+w.id+'">'+escH(w.name)+'を使う<small>'+escH(AREAS[w.a].sub)+'から ・ 残り'+SAVE.warp[w.id]+'枚</small></button>').join('');
+  for(const b of $('warpList').querySelectorAll('button'))b.addEventListener('click',()=>{const id=b.dataset.w;if(!id){startGame('free');return;}const w=WARPS.find(x=>x.id===id);SAVE.warp[id]--;store();startGame('free',w.a);});
+  show('warp');
+}
+function startPlay(){BF=buffs();G.revives=bf('revive');if(bf('mirror'))G.reflect=1;ms('run');state='play';AU.setMode('normal');G.stage={name:AREAS[G.area].sub,num:G.area+1,t:0};say(G.warpStart?'ワープ成功！'+AREAS[G.area].sub+'からいくよ！':AREAS[0].line);}
 let lastCopy='';
 function endGame(){
   state='result';
@@ -1497,13 +1524,13 @@ function endGame(){
   $('rTitle').textContent=G.goalDone?'オーロラ到達！':'あいたっ…';
   {const rk=G.goalDone?'result_goal':'result_miss',ri=$('rImg');if(window.ASSETS&&window.ASSETS[rk]){ri.src=window.ASSETS[rk];ri.style.display='block';}}
   $('rKm').textContent=km.toLocaleString();
-  $('rArea').textContent=(G.goalDone?'オーロラの中':AREAS[G.area].sub)+'で力つきた';
+  $('rArea').textContent=(G.warpStart?AREAS[G.warpStart].sub.replace(' 上空','').replace('上空','')+'スタート・':'')+(G.goalDone?'オーロラの中':AREAS[G.area].sub)+'で力つきた';
   $('rCoin').textContent=earned;$('rBonus').textContent='';$('rTotal').textContent=SAVE.coins.toLocaleString();
   $('rBest').textContent=SAVE.best.toLocaleString();$('rNew').style.display=isNew?'inline-block':'none';
   const lines=['「もう一回いこっか！」','「次はもっと遠くまでいけるよ！」','「よし、作戦立て直そっか！」'];
   $('rLine').textContent=isNew?'「えっ、自己ベスト！？天才じゃん！」':G.goalDone?'「また一緒にオーロラ見よっか！」':lines[Math.floor(Math.random()*lines.length)];
   lastCopy='ぱたぱたさとこ '+(mode==='weekly'?'今週のコース（'+weekLabel(wid)+'〜）':'フリー')+' '+km.toLocaleString()+'km'+(G.goalDone?' オーロラ到達！':'');
-  ms('km',km);msResult();show('result');rkAfterRun(km);
+  ms('km',km-(G.warpStart?AREAS[G.warpStart].km:0));msResult();show('result');rkAfterRun(km);
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toast.tm);toast.tm=setTimeout(()=>t.style.opacity=0,1600);}
 
@@ -1517,6 +1544,7 @@ async function rkApi(q,body){const ctl=new AbortController(),tm=setTimeout(()=>c
     :await fetch(RANK_URL+'?'+new URLSearchParams(q),{signal:ctl.signal});return await r.json();}finally{clearTimeout(tm);}}
 let LAST=null,rkBoard='week';
 function rkAfterRun(km){
+  if(G.warpStart){LAST=null;$('nmRow').style.display='none';$('rkSt').textContent='ステージカードでスタートした記録はランキング対象外だよ';return;}
   const board=mode==='weekly'?'week-'+weekId():'free';
   LAST={board,km,goal:G.goalDone,coins:Math.floor(G.coins),outfit:SAVE.eq.outfit,rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),sent:false};
   $('nmRow').style.display=SAVE.name?'none':'flex';$('nmIn').value='';
@@ -1597,7 +1625,7 @@ function ms(ev,n){
 function msResult(){
   const d=(G&&G.msDone)||[];const el=$('rMs');
   const nc=(G&&G.newCards)||[];
-  el.innerHTML=d.map(x=>'<div>ミッション達成「'+escH(x.t)+'」 <b>+'+x.r+'</b></div>').join('')+nc.map(c=>'<div style="color:'+RARITY[c.r].col+'">'+c.r+'カード「'+escH(c.name)+'」'+(c.lv>1?' Lv'+c.lv:'')+' ゲット！</div>').join('');
+  el.innerHTML=d.map(x=>'<div>ミッション達成「'+escH(x.t)+'」 <b>+'+x.r+'</b></div>').join('')+nc.map(c=>c.warp?'<div style="color:#1f8a5a">ステージカード「'+escH(c.name)+'」ゲット！</div>':'<div style="color:'+RARITY[c.r].col+'">'+c.r+'カード「'+escH(c.name)+'」'+(c.lv>1?' Lv'+c.lv:'')+' ゲット！</div>').join('');
   el.style.display=(d.length||nc.length)?'block':'none';
 }
 function renderMs(){
@@ -1608,6 +1636,7 @@ function renderMs(){
 }
 $('bMs').addEventListener('click',()=>{renderMs();show('missions');});
 $('bMsClose').addEventListener('click',()=>{renderMs();show('title');});
+$('bWarpBack').addEventListener('click',()=>{if(state==='result')show('result');else show('title');});
 
 // ===== きせかえ画面 =====
 let clTab='wing';
@@ -1631,6 +1660,13 @@ function renderCloset(){
   if(clTab==='card'){
     const own=CARDS.filter(c=>SAVE.cards[c.id]).length;
     $('cBonus').textContent='セット中 '+SAVE.cardSet.length+'/'+CARD_SLOTS+'枚・図鑑 '+own+'/'+CARDS.length+'　Lvアップは、しあわせの白ふくろうから同じカードがもう1枚出たとき';
+    for(const w of WARPS){const n=SAVE.warp[w.id]||0,d=document.createElement('div');d.className='it card-it'+(n?' eq':'');d.style.borderColor=n?'#5fd8a0':'';
+      const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');x.fillStyle=n?'#5fd8a0':'#d9d2e6';x.beginPath();x.roundRect?x.roundRect(14,4,100,120,14):x.rect(14,4,100,120);x.fill();
+      if(n&&ok(w.bg)){const im=IMG[w.bg],ih=im.naturalHeight;x.save();x.beginPath();x.roundRect?x.roundRect(22,12,84,84,10):x.rect(22,12,84,84);x.clip();x.drawImage(im,(im.naturalWidth-ih)/2,0,ih,ih,22,12,84,84);x.restore();}
+      else{x.fillStyle='rgba(255,255,255,.85)';x.fillRect(22,12,84,84);x.font='900 46px '+FONT;x.textAlign='center';x.textBaseline='middle';x.fillStyle='#b9add0';x.fillText('？',64,56);}
+      x.font='900 18px '+FONT;x.textAlign='center';x.fillStyle='#fff';x.fillText('×'+n,64,112);d.appendChild(cv);
+      const nm=document.createElement('div');nm.className='nm';nm.textContent=w.name;d.appendChild(nm);
+      const ef=document.createElement('div');ef.className='ef';ef.textContent=AREAS[w.a].sub+'からスタート（使い切り）';d.appendChild(ef);g.appendChild(d);}
     for(const c of CARDS){
       const lv=SAVE.cards[c.id]||0,d=document.createElement('div');d.className='it card-it'+(lv?' eq':'');d.style.borderColor=lv?RARITY[c.r].col:'';
       const cv=document.createElement('canvas');cv.width=cv.height=128;const x=cv.getContext('2d');
@@ -1700,7 +1736,7 @@ $('bHowClose').addEventListener('click',()=>show('title'));
 
 // ===== 入力 =====
 const pointers=new Set();
-function closeReveal(){if(!G.reveal)return;const c=G.reveal.c;G.reveal=null;G.inv=Math.max(G.inv,1.2);say(c.r==='SR'?'スーパーレア！？天才じゃん！':c.max?'もうMAXだった〜':'カードゲット！');}
+function closeReveal(){if(!G.reveal)return;const c=G.reveal.c;G.reveal=null;G.inv=Math.max(G.inv,1.2);if(c.warp){say('次は'+AREAS[c.a].sub.replace(' 上空','').replace('上空','')+'から行けるよ！');return;}say(c.r==='SR'?'スーパーレア！？天才じゃん！':c.max?'もうMAXだった〜':'カードゲット！');}
 function press(){
   unlockVids();
   if(G&&G.reveal){if(G.reveal.t>0.7)closeReveal();return;}
@@ -1709,15 +1745,24 @@ function press(){
   if(state==='play'||state==='goal'){if(!G.hold)sfx('flap');G.hold=true;}
 }
 function release(){if(G)G.hold=false;}
+let dbgTaps=0,dbgT=0;
+stage.addEventListener('pointerdown',e=>{ // デバッグ：タイトルのさとこを10回タップでシベリアスタート
+  if(state!=='title'||e.target.closest('button'))return;
+  const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/SCALE,y=(e.clientY-r.top)/SCALE;
+  if(Math.hypot(x-W/2,y-(G.y+25))>85)return;
+  const now=performance.now();if(now-dbgT>1500)dbgTaps=0;dbgT=now;dbgTaps++;
+  if(G)G.exprT=0.4,G.expr='happy';
+  if(dbgTaps>=10){dbgTaps=0;AU.init();toast('デバッグ：シベリアからスタート');startGame('free',3);}
+});
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state!=='ready'&&state!=='play'&&state!=='goal')return;e.preventDefault();AU.init();pointers.add(e.pointerId);press();});
 addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size===0)release();});
 addEventListener('pointercancel',e=>{pointers.delete(e.pointerId);if(pointers.size===0)release();});
 addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='INPUT')return;if(e.code==='Space'||e.code==='ArrowUp'){e.preventDefault();if(!e.repeat){AU.init();press();}}});
 addEventListener('keyup',e=>{if(e.code==='Space'||e.code==='ArrowUp')release();});
 stage.addEventListener('contextmenu',e=>e.preventDefault());
-$('bFree').addEventListener('click',()=>{AU.init();startGame('free');});
+$('bFree').addEventListener('click',()=>{AU.init();askStart('free');});
 $('bWeek').addEventListener('click',()=>{AU.init();startGame('weekly');});
-$('bRetry').addEventListener('click',()=>{AU.init();startGame(mode);});
+$('bRetry').addEventListener('click',()=>{AU.init();askStart(mode);});
 $('bTitle').addEventListener('click',showTitle);
 $('bQuit').addEventListener('click',()=>{if(AU.ctx)AU.ctx.resume().catch(()=>{});showTitle();});
 $('bQuitRes').addEventListener('click',()=>{if(AU.ctx)AU.ctx.resume().catch(()=>{});AU.stopChorus(0.2);AU.setMode('off');endGame();});
@@ -1742,7 +1787,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207225451';
+const BUILD='20261207231142';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
