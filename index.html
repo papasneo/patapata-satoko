@@ -292,7 +292,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 <div id="warp" class="screen">
   <div class="card">
     <div class="r-title">どこからスタート？</div>
-    <div style="font-size:.8em;font-weight:700;color:#8a6bb8">ステージカードを使うと、そのステージから始められるよ（1回使うとなくなる・ランキング対象外）</div>
+    <div style="font-size:.8em;font-weight:700;color:#8a6bb8">ステージカードを使うと、そのステージから始められるよ（1回使うとなくなる）。地獄スタートは一度地獄に行けば何回でもOK。どちらもランキング対象外</div>
     <div id="warpList" style="width:100%;display:flex;flex-direction:column;gap:.55em;align-items:center"></div>
     <button class="btn ghost" id="bWarpBack">もどる</button>
   </div>
@@ -603,13 +603,14 @@ function spawnNext(){
   const spacing=lerp(330,275,p)+rng()*60;
   const skip=wx>=GOAL_PX-120&&wx<=GOAL_PX+W+900; // ゴール演出の区間は障害物なし
   if(!skip){
-    const gap=(G.hell?152:km>=GOAL_KM?168:lerp(250,172,Math.min(1,km/15000)))+bf('gap')+(areaIdx(km)===3||areaIdx(km)===4?bf('northGap'):0), maxD=150+Math.min(1,km/15000)*80; // 15,000kmまでに一気に狭くなる
+    const hk=G.hell?Math.min(1,(km-(G.hellKm0||GOAL_KM))/8000):0;
+    const gap=(G.hell?lerp(182,154,hk):km>=GOAL_KM?168:lerp(250,172,Math.min(1,km/15000)))+bf('gap')+(areaIdx(km)===3||areaIdx(km)===4?bf('northGap'):0), maxD=150+Math.min(1,km/15000)*80; // 15,000kmまでに一気に狭くなる
     let c=G.lastGap+(rng()*2-1)*maxD; c=clamp(c,90+gap/2,H-80-gap/2); G.lastGap=c;
     const colW=66;
     G.obs.push({wx,w:colW,top:c-gap/2,bot:c+gap/2,area:areaIdx(km),seed:rng(),fly:null});
     if(rng()<0.6){const n=3+Math.floor(rng()*3);for(let i=0;i<n;i++)G.items.push({type:'coin',wx:wx+colW/2+(i-(n-1)/2)*28,y:c,taken:false});}
     G.cnt.aura--;G.cnt.ramen--;G.cnt.dai--;G.cnt.beer--;G.cnt.ev--;
-    if(km>=ENEMY_KM&&km<GOAL_KM-400||G.hell){if((--G.cnt.enemy)<=0){G.cnt.enemy=G.hell?4+Math.floor(rng()*3):6+Math.floor(rng()*4);G.items.push({type:'enemyT',wx:wx+colW+spacing*0.3,y:0,taken:false,trigger:true,lv:Math.min(3,1+Math.floor((km-ENEMY_KM)/6000))});}}
+    if(km>=ENEMY_KM&&km<GOAL_KM-400||G.hell){if((--G.cnt.enemy)<=0){G.cnt.enemy=G.hell?7+Math.floor(rng()*3):6+Math.floor(rng()*4);G.items.push({type:'enemyT',wx:wx+colW+spacing*0.3,y:0,taken:false,trigger:true,lv:Math.min(3,1+Math.floor((km-ENEMY_KM)/6000))});}}
     if(G.cnt.ev<=0&&km<GOAL_KM-300){ // ランダムイベント（今週のコースでも全員同じ並び）
       G.cnt.ev=Math.max(5,Math.round((11+Math.floor(rng()*7))*(1-Math.min(0.5,bf('eventFreq')))));const r=rng(),ey=clamp(c+(rng()*2-1)*60,140,H-160),rb=Math.min(0.3,0.12*(1+bf('rainbowFreq')*4));
       if(r<rb)G.items.push({type:'rainbow',wx:wx+colW+spacing*0.5,y:ey,big:true,taken:false});
@@ -637,7 +638,7 @@ function windLevel(km){km-=bf('windDelay');let l=0;for(const k of WIND_KM)if(km>
 function speedNow(){
   if(state==='goal')return 110;
   const km=G.dist*KM_PER_PX;
-  let s=175*(1+0.13*windLevel(km))*(G.hell?1.15:1);
+  let s=175*(1+0.13*windLevel(km))*(G.hell?lerp(1.02,1.15,Math.min(1,(km-(G.hellKm0||GOAL_KM))/8000)):1);
   if(G.hw>0)s*=1+(G.hwDir>0?0.5:-0.4)*(1-bf('gustH')); // 追い風・向かい風
   if(G.fever>0)s*=3.5;
   return s;
@@ -659,10 +660,15 @@ function showGoalRes(){
   for(let i=0;i<20;i++)sparkle(Math.random()*W,Math.random()*H);
   show('goalres');
 }
-function startHell(){ // 地獄のマグマ界へ
-  show(null);AU.init();G.hell=1;state='play';G.prevArea=5;G.area=6;G.areaFade=0;G.inv=2;G.enemies=[];G.bullets=[];G.enemyCool=0;
-  G.nextWX=G.dist+W+200;G.cnt.enemy=2;G.flash=0.8;AU.setMode('normal');
+function initHell(){ // 地獄の共通準備：最初はひと息つける間をあけて、鬼はしばらく出さない
+  G.hell=1;G.hellKm0=Math.floor(G.dist*KM_PER_PX);G.prevArea=5;G.area=6;G.inv=2;G.enemies=[];G.bullets=[];
+  G.enemyCool=14;G.cnt.enemy=7;G.cnt.hdai=6;G.nextWX=G.dist+W+900;
+  if(!SAVE.hellOpen){SAVE.hellOpen=1;store();}
+}
+function startHell(){ // ゴール後の延長戦から地獄へ
+  show(null);AU.init();initHell();state='play';G.areaFade=0;G.flash=0.8;AU.setMode('normal');
   G.warn={t:0,hell:1};sfx('warn');G.stage={name:'地獄のマグマ界',num:'∞',t:-3};say('え…ここどこ！？あつっ！');
+  setTimeout(()=>{if(SAVE.hellOpen===1&&state==='play'){SAVE.hellOpen=2;store();toast('地獄スタートが解放されたよ！');}},4500);
 }
 $('bHell').addEventListener('click',startHell);
 $('bGoalEnd').addEventListener('click',()=>{AU.setMode('off');endGame();});
@@ -764,7 +770,7 @@ function updateEnemies(dt,px,py,pr){
   G.bullets=G.bullets.filter(b=>!b.gone&&b.x>-30&&b.x<W+40&&b.y>-30&&b.y<H+30);
   G.enemies=G.enemies.filter(e=>e.x<W+90&&!(e.dead>1.2));
 }
-function defeat(e,by){if(e.dead)return;if(e.oni&&by!=='kana')return;e.dead=0.01;G.enemyCool=e.oni?8:15;const v=e.oni?40:15;G.coins+=v;ms('coin',v);ms('enemy');popText(e.x,e.y-30,(e.oni?'鬼をたおした！ +':'やっつけた！ +')+v,'#ffe680');burst(e.x,e.y,'#b8a8e8',26,280);sfx('smash');G.shake=0.15;}
+function defeat(e,by){if(e.dead)return;if(e.oni&&by!=='kana')return;e.dead=0.01;G.enemyCool=e.oni?12:15;const v=e.oni?40:15;G.coins+=v;ms('coin',v);ms('enemy');popText(e.x,e.y-30,(e.oni?'鬼をたおした！ +':'やっつけた！ +')+v,'#ffe680');burst(e.x,e.y,'#b8a8e8',26,280);sfx('smash');G.shake=0.15;}
 function drawOni(e){
   const bob=Math.sin(e.t*5)*2;
   if(ok('enemy_oni')){const im=IMG.enemy_oni,h=92,w=h*im.naturalWidth/im.naturalHeight;ctx.save();ctx.scale(-1,1);ctx.drawImage(im,-w/2,-h/2+bob,w,h);ctx.restore();return;}
@@ -1656,16 +1662,19 @@ function startGame(m,wa){
   mode=m;
   rng=m==='weekly'?mulberry32(weekId()*7919+12345):mulberry32(Math.floor(Math.random()*1e9));
   AU.stopChorus(0.2);G=makeG();
-  if(wa&&m==='free'){const km=AREAS[wa].km;G.dist=km/KM_PER_PX;G.area=wa;G.prevArea=wa;G.areaFade=1;G.mile=Math.floor(km/1000);G.nextWX=G.dist+W+260;G.warpStart=wa;}
+  if(wa===6&&m==='free'){G.dist=GOAL_KM/KM_PER_PX;G.goalDone=true;G.mile=Math.floor(GOAL_KM/1000);initHell();G.areaFade=1;G.warpStart=6;}
+  else if(wa&&m==='free'){const km=AREAS[wa].km;G.dist=km/KM_PER_PX;G.area=wa;G.prevArea=wa;G.areaFade=1;G.mile=Math.floor(km/1000);G.nextWX=G.dist+W+260;G.warpStart=wa;}
   state='ready';show(null);
 }
-function askStart(m){ // ステージカードを持っていたら、どこから始めるか選ぶ
-  if(m!=='free'||!WARPS.some(w=>SAVE.warp[w.id]>0)){startGame(m);return;}
-  $('warpList').innerHTML='<button class="btn big" data-w="">梅田からスタート</button>'+WARPS.filter(w=>SAVE.warp[w.id]>0).map(w=>'<button class="btn" data-w="'+w.id+'">'+escH(w.name)+'を使う<small>'+escH(AREAS[w.a].sub)+'から ・ 残り'+SAVE.warp[w.id]+'枚</small></button>').join('');
-  for(const b of $('warpList').querySelectorAll('button'))b.addEventListener('click',()=>{const id=b.dataset.w;if(!id){startGame('free');return;}const w=WARPS.find(x=>x.id===id);SAVE.warp[id]--;store();startGame('free',w.a);});
+function askStart(m){ // ステージカードか地獄スタートがあれば、どこから始めるか選ぶ
+  if(m!=='free'||!(SAVE.hellOpen||WARPS.some(w=>SAVE.warp[w.id]>0))){startGame(m);return;}
+  $('warpList').innerHTML='<button class="btn big" data-w="">梅田からスタート</button>'+WARPS.filter(w=>SAVE.warp[w.id]>0).map(w=>'<button class="btn" data-w="'+w.id+'">'+escH(w.name)+'を使う<small>'+escH(AREAS[w.a].sub)+'から ・ 残り'+SAVE.warp[w.id]+'枚</small></button>').join('')+(SAVE.hellOpen?'<button class="btn hell-btn" data-w="hell">地獄からスタート<small>30,000kmから・何回でもOK</small></button>':'');
+  for(const b of $('warpList').querySelectorAll('button'))b.addEventListener('click',()=>{const id=b.dataset.w;if(!id){startGame('free');return;}if(id==='hell'){startGame('free',6);return;}const w=WARPS.find(x=>x.id===id);SAVE.warp[id]--;store();startGame('free',w.a);});
   show('warp');
 }
-function startPlay(){BF=buffs();G.revives=bf('revive');if(bf('mirror'))G.reflect=1;ms('run');state='play';AU.setMode('normal');G.stage={name:AREAS[G.area].sub,num:G.area+1,t:G.area===3?-3:0};if(G.area===3)warning();say(G.warpStart?'ワープ成功！'+AREAS[G.area].sub+'からいくよ！':AREAS[0].line);}
+function startPlay(){BF=buffs();G.revives=bf('revive');if(bf('mirror'))G.reflect=1;ms('run');state='play';AU.setMode('normal');
+  if(G.hell){G.inv=2;G.warn={t:0,hell:1};sfx('warn');G.stage={name:'地獄のマグマ界',num:'∞',t:-3};say('地獄から直行！あついけど、いこっ！');return;}
+  G.stage={name:AREAS[G.area].sub,num:G.area+1,t:G.area===3?-3:0};if(G.area===3)warning();say(G.warpStart?'ワープ成功！'+AREAS[G.area].sub+'からいくよ！':AREAS[0].line);}
 let lastCopy='';
 function endGame(){
   state='result';
@@ -1679,13 +1688,13 @@ function endGame(){
   $('rTitle').textContent=G.goalDone?'オーロラ到達！':'あいたっ…';
   {const rk=G.goalDone?'result_goal':'result_miss',ri=$('rImg');if(window.ASSETS&&window.ASSETS[rk]){ri.src=window.ASSETS[rk];ri.style.display='block';}}
   $('rKm').textContent=km.toLocaleString();
-  $('rArea').textContent=(G.warpStart?AREAS[G.warpStart].sub.replace(' 上空','').replace('上空','')+'スタート・':'')+(G.goalDone?'オーロラの中':AREAS[G.area].sub)+'で力つきた';
+  $('rArea').textContent=(G.warpStart===6?'地獄スタート・':G.warpStart?AREAS[G.warpStart].sub.replace(' 上空','').replace('上空','')+'スタート・':'')+(G.hell?'地獄のマグマ界':G.goalDone?'オーロラの中':AREAS[G.area].sub)+'で力つきた';
   $('rCoin').textContent=earned;$('rBonus').textContent='';$('rTotal').textContent=SAVE.coins.toLocaleString();
   $('rBest').textContent=SAVE.best.toLocaleString();$('rNew').style.display=isNew?'inline-block':'none';
   const lines=['「もう一回いこっか！」','「次はもっと遠くまでいけるよ！」','「よし、作戦立て直そっか！」'];
   $('rLine').textContent=isNew?'「えっ、自己ベスト！？天才じゃん！」':G.goalDone?'「また一緒にオーロラ見よっか！」':lines[Math.floor(Math.random()*lines.length)];
   lastCopy='ぱたぱたさとこ '+(mode==='weekly'?'今週のコース（'+weekLabel(wid)+'〜）':'フリー')+' '+km.toLocaleString()+'km'+(G.goalDone?' オーロラ到達！':'');
-  ms('km',km-(G.warpStart?AREAS[G.warpStart].km:0));msResult();show('result');rkAfterRun(km);
+  ms('km',km-(G.warpStart===6?GOAL_KM:G.warpStart?AREAS[G.warpStart].km:0));msResult();show('result');rkAfterRun(km);
 }
 function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clearTimeout(toast.tm);toast.tm=setTimeout(()=>t.style.opacity=0,1600);}
 
@@ -1699,7 +1708,7 @@ async function rkApi(q,body){const ctl=new AbortController(),tm=setTimeout(()=>c
     :await fetch(RANK_URL+'?'+new URLSearchParams(q),{signal:ctl.signal});return await r.json();}finally{clearTimeout(tm);}}
 let LAST=null,rkBoard='week';
 function rkAfterRun(km){
-  if(G.warpStart){LAST=null;$('nmRow').style.display='none';$('rkSt').textContent='ステージカードでスタートした記録はランキング対象外だよ';return;}
+  if(G.warpStart){LAST=null;$('nmRow').style.display='none';$('rkSt').textContent=G.warpStart===6?'地獄スタートの記録はランキング対象外だよ':'ステージカードでスタートした記録はランキング対象外だよ';return;}
   const board='week-'+weekId(); // 今週のランキング（総合にも入る）
   LAST={board,km,goal:G.goalDone,coins:Math.floor(G.coins),outfit:SAVE.eq.outfit,rid:Date.now().toString(36)+Math.random().toString(36).slice(2,8),sent:false};
   $('nmRow').style.display=SAVE.name?'none':'flex';$('nmIn').value='';
@@ -1942,7 +1951,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261208004334';
+const BUILD='20261208004729';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
