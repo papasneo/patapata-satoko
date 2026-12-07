@@ -1281,11 +1281,14 @@ function drawPlayer(){
   const fast=(state==='play'&&(G.hold||G.drunk===2))||G.fever>0;
   const flap=Math.sin(G.t*(fast?22:8))*(fast?0.55:0.38)+(fast?0.15:0);
   if(G.fever>0){const g=ctx.createRadialGradient(x,y+22,8,x,y+22,82);g.addColorStop(0,'rgba(210,140,255,.75)');g.addColorStop(1,'rgba(160,80,255,0)');ctx.fillStyle=g;ctx.beginPath();circ(x,y+22,82);ctx.fill();}
-  if(G.reflect>0&&state!=='dying'){ // キラキラ反射バリア
-    ctx.save();ctx.translate(x,y+22);ctx.rotate(G.t*1.5);ctx.globalAlpha=1;
-    ctx.beginPath();for(let i=0;i<6;i++){const a=i/6*Math.PI*2;ctx.lineTo(Math.cos(a)*60,Math.sin(a)*60);}ctx.closePath();
-    ctx.lineWidth=4;ctx.strokeStyle='rgba(255,224,102,.9)';ctx.stroke();ctx.fillStyle='rgba(255,240,170,.15)';ctx.fill();
-    for(let i=0;i<6;i++){const a=i/6*Math.PI*2;star(Math.cos(a)*60,Math.sin(a)*60,4,'#ffffff');}ctx.restore();
+  if(G.reflect>0&&state!=='dying'){ // キラキラ反射バリア：さとこの前にふわふわ浮かぶ小さな金の盾（紫のバリアと見分けやすく）
+    for(let k=0;k<G.reflect;k++){
+      const a=G.t*2.2+k*Math.PI*2/G.reflect,ox=x+66+Math.cos(a)*7,oy=y+20+Math.sin(a)*24;
+      const g=ctx.createRadialGradient(ox,oy,2,ox,oy,20);g.addColorStop(0,'rgba(255,250,200,.9)');g.addColorStop(1,'rgba(255,220,100,0)');ctx.fillStyle=g;ctx.beginPath();circ(ox,oy,20);ctx.fill();
+      if(ok('item_reflect')){const im=IMG.item_reflect,h=24,w=h*im.naturalWidth/im.naturalHeight;ctx.drawImage(im,ox-w/2,oy-h/2,w,h);}
+      else{ctx.save();ctx.translate(ox,oy);ctx.beginPath();for(let i=0;i<6;i++){const b=i/6*Math.PI*2-Math.PI/2;ctx.lineTo(Math.cos(b)*11,Math.sin(b)*11);}ctx.closePath();ctx.fillStyle='#ffd84a';ctx.fill();ctx.lineWidth=2.5;ctx.strokeStyle=INK;ctx.stroke();ctx.restore();}
+      star(ox+9,oy-10,2.5+Math.abs(Math.sin(G.t*8+k))*2,'#ffffff');
+    }
   }
   if(G.barrier&&state!=='dying'){
     const r=52+Math.sin(G.t*4)*2;const g=ctx.createRadialGradient(x,y+22,r*0.6,x,y+22,r);g.addColorStop(0,'rgba(190,140,255,0)');g.addColorStop(1,'rgba(190,140,255,.45)');
@@ -1811,7 +1814,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261207232007';
+const BUILD='20261207233302';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
