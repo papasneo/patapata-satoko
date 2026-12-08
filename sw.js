@@ -1,6 +1,6 @@
 // ぱたぱたさとこ - オフライン用サービスワーカー（このフォルダだけを担当）
 // 起動はキャッシュから一瞬で。裏で最新版を取りにいき、次に開いたときに新しくなる。
-const CACHE='pps-v15';
+const CACHE='pps-v16';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()));});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('pps-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
