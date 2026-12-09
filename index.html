@@ -115,6 +115,15 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .hw-t td{padding:.4em .5em;border-bottom:.1em solid #f0e8fb}
 #first{justify-content:center;background:rgba(40,20,70,.35)}
 #warp{justify-content:center;background:rgba(40,20,70,.35)}
+#news{justify-content:center;background:rgba(30,15,70,.55)}
+.news-card{max-height:84%;overflow:auto}
+.news-h{font-size:1.6em;font-weight:900;color:#6b45b0}
+.news-date{font-size:.75em;color:#c2407e;font-weight:800;margin:-.1em 0 .5em}
+.news-list{list-style:none;padding:0;margin:0 0 .8em;text-align:left;font-size:.85em;line-height:1.5;color:#4a2d8a}
+.news-list li{background:#f6f0ff;border-radius:.8em;padding:.55em .7em;margin-bottom:.45em}
+.news-list b{color:#c2407e}
+.news-chip{margin-top:.5em;font:inherit;font-weight:800;font-size:.8em;color:#fff;background:linear-gradient(135deg,#ff7ab6,#c2407e);border:2px solid #fff;border-radius:99em;padding:.3em 1em;position:relative;box-shadow:0 .15em 0 rgba(120,30,80,.35);cursor:pointer}
+.news-dot{position:absolute;top:-.2em;right:-.2em;width:.7em;height:.7em;border-radius:50%;background:#ffe066;border:2px solid #fff;display:none;animation:goPulse 1s infinite}
 #goalres{justify-content:center;background:radial-gradient(circle at 50% 35%,rgba(120,255,200,.25),rgba(20,10,50,.6))}
 .gr-title{font-size:2.6em;font-weight:900;color:#fff;-webkit-text-stroke:.12em #7a52c7;paint-order:stroke fill;letter-spacing:.08em;animation:grpop .6s ease-out}
 @keyframes grpop{0%{transform:scale(2);opacity:0}100%{transform:scale(1);opacity:1}}
@@ -148,7 +157,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .nm-row .mini{width:auto;padding:.4em 1em}
 .upd{position:absolute;left:.7em;right:3.6em;top:.85em;z-index:7;font:inherit;font-size:.74em;font-weight:800;border:none;border-radius:99em;padding:.6em 1.1em;background:#ff7ab8;color:#fff;box-shadow:0 .25em 0 #c94a8a,0 .4em 1em rgba(120,30,80,.35);white-space:nowrap;cursor:pointer}
 .upd b{background:#fff;color:#c2407e;border-radius:99em;padding:.15em .6em;margin-left:.2em}
-#toast{position:absolute;left:50%;top:30%;max-width:92%;text-align:center;transform:translateX(-50%);background:rgba(60,30,100,.92);color:#fff;padding:.5em 1.1em;border-radius:99em;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;white-space:normal;border-radius:1.2em}
+#toast{position:absolute;z-index:60;left:50%;top:30%;max-width:92%;text-align:center;transform:translateX(-50%);background:rgba(60,30,100,.92);color:#fff;padding:.5em 1.1em;border-radius:99em;font-weight:800;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10;white-space:normal;border-radius:1.2em}
 </style>
 </head>
 <body>
@@ -161,6 +170,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
   <div class="top">
     <div class="logo" id="logoTxt"><span class="l1">ぱたぱた</span><span class="l2">さとこ</span></div><img id="logoImg" alt="ぱたぱたさとこ" style="display:none;width:92%;max-width:24em;filter:drop-shadow(0 .2em .3em rgba(90,60,140,.35))">
     <div class="tag" id="tagLine">めざせ、北欧のオーロラ！</div>
+    <button class="news-chip" id="bNews">お知らせ<span class="news-dot" id="newsDot"></span></button>
   </div>
   <div class="bottom">
     <div class="stats">
@@ -255,14 +265,14 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
         <dt>地獄のだいちゃん</dt><dd>取ると15秒間、飛んでくる金棒をはね返してくれる。はね返した金棒が当たると鬼をたおせる</dd>
       </dl>
       <h3>ステージカード</h3>
-      <p>しあわせの白ふくろうの宝箱から、たまに「関空カード」「シベリアカード」などが出るよ。「とぶ！」を押したときに使うと、そのステージからスタートできる。1回使うとなくなって、その記録はランキング対象外。</p>
+      <p>しあわせの白ふくろうの宝箱から、たまに「関空カード」「シベリアカード」などが出るよ。「とぶ！」を押したときに使うと、そのステージからスタートできる。1回使うとなくなるよ。記録はふつうにランキングに載る。</p>
       <h3>カード</h3>
       <p>しあわせの白ふくろうから出るレアカード。<b>4枚までセット</b>できて、セットしたカードの効果が効くよ。同じカードが出るとLvアップ（最大Lv3）。</p>
       <p>強化しながら、すこしずつオーロラに近づこう！ </p>
       <h3>コインときせかえ</h3>
       <p>集めたSatoCoinで、羽・衣装・小物を買ったり強化したりできるよ。</p>
       <h3>ランキング</h3>
-      <p>「今週」は月曜0時に切り替わるランキング、「総合」は今までの全部の記録。自己ベストを出すと自動で登録されるよ（ステージカードでスタートした記録は対象外）。</p>
+      <p>「今週」は月曜0時に切り替わるランキング、「総合」は今までの全部の記録。自己ベストを出すと自動で登録されるよ（ステージカードの記録もOK。地獄スタートは「地獄」ランキングだけ）。</p>
       <p style="font-size:.85em;color:#8a6bb8;margin-top:1em">BGM：MusMus（地獄のマグマ界「復讐者」）</p>
     </div>
     <button class="btn big" id="bHowClose">わかった！</button>
@@ -292,7 +302,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 <div id="warp" class="screen">
   <div class="card">
     <div class="r-title">どこからスタート？</div>
-    <div style="font-size:.8em;font-weight:700;color:#8a6bb8">ステージカードを使うと、そのステージから始められるよ（1回使うとなくなる）。地獄スタートは一度地獄に行けば何回でもOK（地獄ランキング用）。ステージカードはランキング対象外</div>
+    <div style="font-size:.8em;font-weight:700;color:#8a6bb8">ステージカードを使うと、そのステージから始められるよ（1回使うとなくなる）。ステージカードの記録もランキングに載るよ。地獄スタートは一度地獄に行けば何回でもOK（地獄ランキングだけ）</div>
     <div id="warpList" style="width:100%;display:flex;flex-direction:column;gap:.55em;align-items:center"></div>
     <button class="btn ghost" id="bWarpBack">もどる</button>
   </div>
@@ -307,6 +317,18 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <div class="r-ms" id="grMs" style="display:none"></div>
     <button class="btn big hell-btn" id="bHell">激高難易度の延長戦へ<small>地獄のマグマ界・記録はそのまま伸びる</small></button>
     <button class="btn ghost" id="bGoalEnd">ここで終わって記録する</button>
+  </div>
+</div>
+<div id="news" class="screen">
+  <div class="card news-card">
+    <div class="news-h">お知らせ</div>
+    <div class="news-date">12月10日</div>
+    <ul class="news-list">
+      <li><b>ステージカードの記録もランキングに載るようになったよ！</b><br>前にカードで出した自己ベストも、自動で「総合」ランキングに登録されるよ。</li>
+      <li><b>地獄スタートは「地獄」ランキングだけ</b><br>地獄からスタートした記録は、0kmから数えて地獄ランキングで競おう。</li>
+      <li><b>地獄のマグマ界が登場！</b><br>オーロラにゴールしたら、激高難易度の延長戦へ。鬼の金棒は「地獄のだいちゃん」で跳ね返せ！</li>
+    </ul>
+    <button class="btn big" id="bNewsClose">OK！</button>
   </div>
 </div>
 <div id="missions" class="screen">
@@ -1663,8 +1685,13 @@ function render(){
 }
 
 // ===== 画面遷移 =====
-function show(id){for(const s of ['title','result','pause','closet','how','rank','first','missions','warp','goalres'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
+function show(id){for(const s of ['title','result','pause','closet','how','rank','first','missions','warp','goalres','news'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
+const NEWS_VER=1;
+$('bNews').addEventListener('click',()=>show('news'));
+$('bNewsClose').addEventListener('click',()=>{SAVE.newsSeen=NEWS_VER;store();$('newsDot').style.display='none';show('title');});
 function refreshTitle(){
+  $('newsDot').style.display=(SAVE.newsSeen||0)<NEWS_VER?'block':'none';
+  if((SAVE.newsSeen||0)<NEWS_VER&&SAVE.name&&state==='title')setTimeout(()=>{if(state==='title'&&$('title').classList.contains('show'))show('news');},600);
   const wid=weekId();if(SAVE.weekId!==wid){SAVE.weekId=wid;SAVE.weekBest=0;store();}
   $('goSub').textContent=SAVE.best>=GOAL_KM?'地獄の延長戦が待ってる…！':SAVE.best>0?'ベスト '+SAVE.best.toLocaleString()+'km をこえよう！':'めざせ、北欧のオーロラ！';
   for(const t of document.querySelectorAll('[data-img]')){const k=t.dataset.img;if(window.ASSETS&&window.ASSETS[k])t.style.backgroundImage='url('+window.ASSETS[k]+')';}
@@ -1697,10 +1724,10 @@ function endGame(){
   const hs=G.warpStart===6,hk=hellKm(),km=hs?hk:Math.floor(G.dist*KM_PER_PX);
   const base=Math.floor(G.coins),earned=base;
   SAVE.coins+=earned;
-  const hellNew=G.hell&&(!G.warpStart||G.warpStart===6)&&hk>(SAVE.hellBest||0);if(hellNew)SAVE.hellBest=hk;
-  const isNew=hs?hellNew:(!G.warpStart&&km>SAVE.best);if(isNew)SAVE.best=km; // ステージカード・デバッグスタートはベストに入れない（ランキングと合わせる）
+  const hellNew=G.hell&&!G.debug&&hk>(SAVE.hellBest||0);if(hellNew)SAVE.hellBest=hk;
+  const isNew=hs?hellNew:(!G.debug&&km>SAVE.best);if(isNew)SAVE.best=km; // デバッグスタートだけはベストに入れない
   const wid=weekId();if(SAVE.weekId!==wid){SAVE.weekId=wid;SAVE.weekBest=0;}
-  if(!G.warpStart&&km>SAVE.weekBest)SAVE.weekBest=km;
+  if(!G.debug&&!hs&&km>SAVE.weekBest)SAVE.weekBest=km;
   store();
   $('rTitle').textContent=G.hell?'地獄で力つきた…':G.goalDone?'オーロラ到達！':'あいたっ…';
   {const rk=G.goalDone?'result_goal':'result_miss',ri=$('rImg');if(window.ASSETS&&window.ASSETS[rk]){ri.src=window.ASSETS[rk];ri.style.display='block';}}
@@ -1719,12 +1746,17 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clear
 const RANK_URL='https://script.google.com/macros/s/AKfycbxpzoZ7AhFu_Ysfcz-LalYKc0rO_jvs-Bzgp9lZzol_fg0LE8WeK1s5xyfgTl2Pk1H1/exec'; // ← Apps ScriptのウェブアプリURLをここに入れる
 if(!SAVE.pid){SAVE.pid=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);store();}
 SAVE.rkBest=SAVE.rkBest||{};
-if(!SAVE.bestFix){ // 1回だけ：カード/デバッグスタートで入ってしまったベストを、ランキングに登録された記録に戻す
-  const rk=Math.max(0,...Object.entries(SAVE.rkBest).filter(([b])=>b!=='hell').map(([,v])=>v));
-  if(rk>0&&SAVE.best>rk)SAVE.best=Math.max(rk,SAVE.weekBest||0);
-  if(SAVE.rkBest.hell&&(SAVE.hellBest||0)>SAVE.rkBest.hell)SAVE.hellBest=SAVE.rkBest.hell;
-  SAVE.bestFix=1;try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}
+function backfillRank(){ // 1回だけ：前にステージカードで出してランキングに載らなかったベストを送る（総合・地獄）
+  if(SAVE.cardFill||!SAVE.name||!RANK_URL)return;
+  if(SAVE.bestFix||SAVE.pid==='6t3q3y660w4v7265'){SAVE.cardFill=1;store();return;} // 作者の端末（デバッグ記録）は送らない
+  const rk=Math.max(0,...Object.entries(SAVE.rkBest).filter(([b])=>b!=='hell').map(([,v])=>v)),jobs=[];
+  if(SAVE.best>rk)jobs.push({board:'free',km:SAVE.best,goal:SAVE.best>=GOAL_KM});
+  if((SAVE.hellBest||0)>(SAVE.rkBest.hell||0))jobs.push({board:'hell',km:SAVE.hellBest,goal:true});
+  if(!jobs.length){SAVE.cardFill=1;store();return;}
+  Promise.all(jobs.map(J=>rkApi(null,{pid:SAVE.pid,name:SAVE.name,board:J.board,km:J.km,goal:J.goal,coins:0,outfit:SAVE.eq.outfit,rid:'fill'+J.board+SAVE.pid}).then(d=>{if(d&&d.ok){SAVE.rkBest[J.board]=Math.max(SAVE.rkBest[J.board]||0,J.km);return true;}return false;}).catch(()=>false)))
+    .then(r=>{if(r.every(x=>x)){SAVE.cardFill=1;store();toast('前の記録をランキングに登録したよ');}});
 }
+setTimeout(()=>{try{backfillRank();}catch(e){}},3000);
 const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rkApi(q,body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
   try{const r=body?await fetch(RANK_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal})
@@ -1733,7 +1765,7 @@ let LAST=null,rkBoard='week';
 function rkAfterRun(km){
   const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
   const HR=G.hell?{board:'hell',km:hellKm(),goal:true,coins:Math.floor(G.coins),outfit:SAVE.eq.outfit,rid:rid(),sent:false}:null; // 地獄専用ランキング（地獄に入ってからの距離）
-  if(G.warpStart&&G.warpStart!==6){LAST=null;$('nmRow').style.display='none';$('rkSt').textContent='ステージカードでスタートした記録はランキング対象外だよ';return;}
+  if(G.debug){LAST=null;$('nmRow').style.display='none';$('rkSt').textContent='デバッグスタートの記録はランキング対象外だよ';return;}
   if(G.warpStart===6){LAST=HR;}
   else{const board='week-'+weekId(); // 今週のランキング（総合にも入る）
   LAST={board,km,goal:G.goalDone,coins:Math.floor(G.coins),outfit:SAVE.eq.outfit,rid:rid(),sent:false,hell:HR};}
@@ -1944,7 +1976,7 @@ stage.addEventListener('pointerdown',e=>{ // デバッグ：タイトルのさ�
   if(Math.hypot(x-W/2,y-(G.y+25))>85)return;
   const now=performance.now();if(now-dbgT>1500)dbgTaps=0;dbgT=now;dbgTaps++;
   if(G)G.exprT=0.4,G.expr='happy';
-  if(dbgTaps>=10){dbgTaps=0;AU.init();toast('デバッグ：ゴール直前からスタート');startGame('free',4);const km=GOAL_KM-300;G.dist=km/KM_PER_PX;G.mile=Math.floor(km/1000);G.nextWX=G.dist+W+260;}
+  if(dbgTaps>=10){dbgTaps=0;AU.init();toast('デバッグ：ゴール直前からスタート');startGame('free',4);G.debug=1;const km=GOAL_KM-300;G.dist=km/KM_PER_PX;G.mile=Math.floor(km/1000);G.nextWX=G.dist+W+260;}
 });
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state!=='ready'&&state!=='play'&&state!=='goal')return;e.preventDefault();AU.init();pointers.add(e.pointerId);press();});
 addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size===0)release();});
@@ -1979,7 +2011,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261210010833';
+const BUILD='20261210011132';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
