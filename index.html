@@ -116,7 +116,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 #first{justify-content:center;background:rgba(40,20,70,.35)}
 #warp{justify-content:center;background:rgba(40,20,70,.35)}
 
-.contest{margin-top:.45em;width:92%;max-width:24em;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,240,250,.95));border-radius:1em;border:.15em solid #ffd35c;box-shadow:0 .2em 0 rgba(200,120,0,.35),0 0 1em rgba(255,210,80,.45);padding:.4em .7em;color:#6b45b0;font-weight:800;text-align:center}
+.contest{width:100%;box-sizing:border-box;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,240,250,.95));border-radius:1em;border:.15em solid #ffd35c;box-shadow:0 .2em 0 rgba(200,120,0,.35),0 0 1em rgba(255,210,80,.45);padding:.4em .7em;color:#6b45b0;font-weight:800;text-align:center}
 .ct-h{font-size:.8em;white-space:nowrap}.ct-h b{color:#e0007a}
 .ct-cd{font-size:.78em;margin-top:.1em}.ct-cd b{font-size:1.35em;color:#c2407e;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .ct-sub{font-size:.72em;color:#8a6bb8;margin-bottom:.3em}
@@ -128,6 +128,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .ct-more{margin-top:.35em;font:inherit;font-weight:800;font-size:.78em;color:#fff;background:linear-gradient(135deg,#ffd35c,#f39a1f);border:none;border-radius:99em;padding:.3em 1em;cursor:pointer}
 .rk-row .pz{grid-column:2/4;font-size:.75em;color:#e0007a;text-align:left;margin-top:-.2em}
 .rk-row.prize{background:#fff6d6}
+#ctres{justify-content:center;background:rgba(30,15,70,.55)}
 #news{justify-content:center;background:rgba(30,15,70,.55)}
 .news-card{max-height:84%;overflow:auto}
 .news-h{font-size:1.6em;font-weight:900;color:#6b45b0}
@@ -135,7 +136,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .news-list{list-style:none;padding:0;margin:0 0 .8em;text-align:left;font-size:.85em;line-height:1.5;color:#4a2d8a}
 .news-list li{background:#f6f0ff;border-radius:.8em;padding:.55em .7em;margin-bottom:.45em}
 .news-list b{color:#c2407e}
-.news-chip{margin-top:.5em;font:inherit;font-weight:800;font-size:.8em;color:#fff;background:linear-gradient(135deg,#ff7ab6,#c2407e);border:2px solid #fff;border-radius:99em;padding:.3em 1em;position:relative;box-shadow:0 .15em 0 rgba(120,30,80,.35);cursor:pointer}
+.news-chip{position:absolute;top:.85em;left:.7em;z-index:6;font:inherit;font-weight:800;font-size:.8em;color:#fff;background:linear-gradient(135deg,#ff7ab6,#c2407e);border:2px solid #fff;border-radius:99em;padding:.3em 1em;position:relative;box-shadow:0 .15em 0 rgba(120,30,80,.35);cursor:pointer}
 .news-dot{position:absolute;top:-.2em;right:-.2em;width:.7em;height:.7em;border-radius:50%;background:#ffe066;border:2px solid #fff;display:none;animation:goPulse 1s infinite}
 #goalres{justify-content:center;background:radial-gradient(circle at 50% 35%,rgba(120,255,200,.25),rgba(20,10,50,.6))}
 .gr-title{font-size:2.6em;font-weight:900;color:#fff;-webkit-text-stroke:.12em #7a52c7;paint-order:stroke fill;letter-spacing:.08em;animation:grpop .6s ease-out}
@@ -180,9 +181,12 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 <button id="pauseBtn" aria-label="一時停止" style="display:none"><i></i><i></i></button>
 
 <div id="title" class="screen show">
+  <button class="news-chip" id="bNews" style="position:absolute;top:.85em;left:.7em;margin:0;z-index:6">お知らせ<span class="news-dot" id="newsDot"></span></button>
   <div class="top">
     <div class="logo" id="logoTxt"><span class="l1">ぱたぱた</span><span class="l2">さとこ</span></div><img id="logoImg" alt="ぱたぱたさとこ" style="display:none;width:92%;max-width:24em;filter:drop-shadow(0 .2em .3em rgba(90,60,140,.35))">
     <div class="tag" id="tagLine">めざせ、北欧のオーロラ！</div>
+  </div>
+  <div class="bottom">
     <div class="contest" id="contest" style="display:none">
       <div class="ct-live" id="ctLive">
         <div class="ct-h">🏆 総合ランキング <b>5位まで PayPay1000円！</b></div>
@@ -190,14 +194,9 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
       </div>
       <div class="ct-end" id="ctEnd" style="display:none">
         <div class="ct-h">参加ありがとうございました！</div>
-        <div class="ct-sub">ランキングは下記（12/11 23:59 時点の総合・🎁＝PayPay1000円）</div>
-        <div class="ct-list" id="ctList"><div class="ct-msg">読み込み中…</div></div>
-        <button class="ct-more" id="ctMore">ランキングをぜんぶ見る</button>
+        <button class="ct-more" id="ctOpen">🏆 結果発表を見る</button>
       </div>
     </div>
-    <button class="news-chip" id="bNews">お知らせ<span class="news-dot" id="newsDot"></span></button>
-  </div>
-  <div class="bottom">
     <div class="stats">
       <div class="st"><span class="st-l">ベスト</span><b id="tBest">0</b><small>km</small></div>
       <div class="st"><span class="st-l">今週</span><b id="tWeek">0</b><small>km</small></div>
@@ -342,6 +341,16 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <div class="r-ms" id="grMs" style="display:none"></div>
     <button class="btn big hell-btn" id="bHell">激高難易度の延長戦へ<small>地獄のマグマ界・記録はそのまま伸びる</small></button>
     <button class="btn ghost" id="bGoalEnd">ここで終わって記録する</button>
+  </div>
+</div>
+<div id="ctres" class="screen">
+  <div class="card news-card">
+    <div class="news-h" style="font-size:1.25em">参加ありがとうございました！</div>
+    <div class="news-date">ランキングは下記（12/11 23:59 時点の総合）</div>
+    <div class="ct-list" id="ctList"><div class="ct-msg">読み込み中…</div></div>
+    <div class="ct-msg" style="margin:.4em 0">🎁 ＝ PayPay 1000円</div>
+    <button class="ct-more" id="ctMore">ランキングをぜんぶ見る</button>
+    <button class="btn big" id="bCtClose" style="margin-top:.6em">とじる</button>
   </div>
 </div>
 <div id="news" class="screen">
@@ -1710,7 +1719,7 @@ function render(){
 }
 
 // ===== 画面遷移 =====
-function show(id){for(const s of ['title','result','pause','closet','how','rank','first','missions','warp','goalres','news'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
+function show(id){for(const s of ['title','result','pause','closet','how','rank','first','missions','warp','goalres','news','ctres'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
 const NEWS_VER=1;
 $('bNews').addEventListener('click',()=>show('news'));
 $('bNewsClose').addEventListener('click',()=>{SAVE.newsSeen=NEWS_VER;store();$('newsDot').style.display='none';show('title');});
@@ -1822,13 +1831,16 @@ function ctTick(){
     let r=Math.max(0,Math.floor((CONTEST.end-Date.now())/1000));const d=Math.floor(r/86400);r%=86400;
     const hh=String(Math.floor(r/3600)).padStart(2,'0'),mm=String(Math.floor(r%3600/60)).padStart(2,'0'),ss=String(r%60).padStart(2,'0');
     $('ctTime').textContent=(d?d+'日 ':'')+hh+':'+mm+':'+ss;return;}
-  $('ctLive').style.display='none';$('ctEnd').style.display='block';$('bNews').style.display='none';
+  $('ctLive').style.display='none';$('ctEnd').style.display='block';
+  if(!SAVE.ctSeen&&state==='title'&&$('title').classList.contains('show')&&performance.now()>2500){ctTick.loaded=0;show('ctres');}
   if(ctTick.loaded||ctTick.busy||!RANK_URL)return;ctTick.busy=1;
   rkApi({board:'all',pid:SAVE.pid,until:CONTEST.end}).then(d=>{ctTick.busy=0;if(!d||!d.ok)throw 0;ctTick.loaded=1;
     $('ctList').innerHTML=d.top.slice(0,CONTEST.top).map(x=>'<div class="ct-row"><span class="p">'+escH(x.pos)+'位</span><span class="n">'+escH(x.name)+'</span><span class="k">'+Number(x.km).toLocaleString()+'km</span><span class="pz">🎁</span></div>').join('')||'<div class="ct-msg">記録がありません</div>';})
   .catch(()=>{ctTick.busy=0;$('ctList').innerHTML='<div class="ct-msg">結果を読み込めませんでした。通信を確認してね</div>';setTimeout(()=>{},0);});
 }
 setInterval(()=>{if(state==='title')ctTick();},1000);
+$('ctOpen').addEventListener('click',()=>{ctTick.loaded=0;show('ctres');ctTick();});
+$('bCtClose').addEventListener('click',()=>{SAVE.ctSeen=1;store();show('title');});
 $('ctMore').addEventListener('click',()=>{AU.init();rkBoard='all';show('rank');rkLoad();});
 async function rkLoad(){
   for(const t of document.querySelectorAll('.rtab'))t.classList.toggle('on',t.dataset.b===rkBoard);
@@ -2052,7 +2064,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261210013718';
+const BUILD='20261210014104';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
