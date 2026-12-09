@@ -115,6 +115,19 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .hw-t td{padding:.4em .5em;border-bottom:.1em solid #f0e8fb}
 #first{justify-content:center;background:rgba(40,20,70,.35)}
 #warp{justify-content:center;background:rgba(40,20,70,.35)}
+
+.contest{margin-top:.45em;width:92%;max-width:24em;background:linear-gradient(135deg,rgba(255,255,255,.95),rgba(255,240,250,.95));border-radius:1em;border:.15em solid #ffd35c;box-shadow:0 .2em 0 rgba(200,120,0,.35),0 0 1em rgba(255,210,80,.45);padding:.4em .7em;color:#6b45b0;font-weight:800;text-align:center}
+.ct-h{font-size:.8em;white-space:nowrap}.ct-h b{color:#e0007a}
+.ct-cd{font-size:.78em;margin-top:.1em}.ct-cd b{font-size:1.35em;color:#c2407e;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.ct-sub{font-size:.72em;color:#8a6bb8;margin-bottom:.3em}
+.ct-list{display:flex;flex-direction:column;gap:.2em}
+.ct-row{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto auto;gap:.4em;align-items:center;background:#fff6d6;border-radius:.6em;padding:.25em .5em;font-size:.82em}
+.ct-row .p{color:#e0a800}.ct-row .n{text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#4a2d8a}.ct-row .k{color:#c2407e;font-variant-numeric:tabular-nums}
+.ct-row .pz{font-size:.85em}
+.ct-msg{font-size:.8em;color:#8a6bb8}
+.ct-more{margin-top:.35em;font:inherit;font-weight:800;font-size:.78em;color:#fff;background:linear-gradient(135deg,#ffd35c,#f39a1f);border:none;border-radius:99em;padding:.3em 1em;cursor:pointer}
+.rk-row .pz{grid-column:2/4;font-size:.75em;color:#e0007a;text-align:left;margin-top:-.2em}
+.rk-row.prize{background:#fff6d6}
 #news{justify-content:center;background:rgba(30,15,70,.55)}
 .news-card{max-height:84%;overflow:auto}
 .news-h{font-size:1.6em;font-weight:900;color:#6b45b0}
@@ -170,6 +183,18 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
   <div class="top">
     <div class="logo" id="logoTxt"><span class="l1">ぱたぱた</span><span class="l2">さとこ</span></div><img id="logoImg" alt="ぱたぱたさとこ" style="display:none;width:92%;max-width:24em;filter:drop-shadow(0 .2em .3em rgba(90,60,140,.35))">
     <div class="tag" id="tagLine">めざせ、北欧のオーロラ！</div>
+    <div class="contest" id="contest" style="display:none">
+      <div class="ct-live" id="ctLive">
+        <div class="ct-h">🏆 総合ランキング <b>5位まで PayPay1000円！</b></div>
+        <div class="ct-cd">しめきり 12/11 23:59 まで <b id="ctTime">--</b></div>
+      </div>
+      <div class="ct-end" id="ctEnd" style="display:none">
+        <div class="ct-h">参加ありがとうございました！</div>
+        <div class="ct-sub">ランキングは下記（12/11 23:59 時点の総合・🎁＝PayPay1000円）</div>
+        <div class="ct-list" id="ctList"><div class="ct-msg">読み込み中…</div></div>
+        <button class="ct-more" id="ctMore">ランキングをぜんぶ見る</button>
+      </div>
+    </div>
     <button class="news-chip" id="bNews">お知らせ<span class="news-dot" id="newsDot"></span></button>
   </div>
   <div class="bottom">
@@ -1690,6 +1715,7 @@ const NEWS_VER=1;
 $('bNews').addEventListener('click',()=>show('news'));
 $('bNewsClose').addEventListener('click',()=>{SAVE.newsSeen=NEWS_VER;store();$('newsDot').style.display='none';show('title');});
 function refreshTitle(){
+  try{ctTick();}catch(e){}
   $('newsDot').style.display=(SAVE.newsSeen||0)<NEWS_VER?'block':'none';
   if((SAVE.newsSeen||0)<NEWS_VER&&SAVE.name&&state==='title')setTimeout(()=>{if(state==='title'&&$('title').classList.contains('show'))show('news');},600);
   const wid=weekId();if(SAVE.weekId!==wid){SAVE.weekId=wid;SAVE.weekBest=0;store();}
@@ -1787,16 +1813,34 @@ async function rkSend(){
 }
 function saveName(v){v=String(v||'').replace(/[\r\n\t]/g,' ').trim().slice(0,12);if(!v){toast('名前を入れてね');return false;}SAVE.name=v;store();toast(v+' で登録するよ');return true;}
 $('nmSave').addEventListener('click',()=>{if(saveName($('nmIn').value)){$('nmRow').style.display='none';rkSend();}});
+const CONTEST={end:Date.UTC(2026,11,11,14,59,59),top:5,prize:'PayPay 1000円'}; // 12/11 23:59:59（日本時間）締切
+const ctOver=()=>Date.now()>CONTEST.end;
+const pzHtml=(x,cls)=>x.pos<=CONTEST.top?'<span class="pz">🎁 '+CONTEST.prize+'</span>':'';
+function ctTick(){
+  const box=$('contest');if(!box)return;box.style.display='block';
+  if(!ctOver()){$('ctLive').style.display='block';$('ctEnd').style.display='none';
+    let r=Math.max(0,Math.floor((CONTEST.end-Date.now())/1000));const d=Math.floor(r/86400);r%=86400;
+    const hh=String(Math.floor(r/3600)).padStart(2,'0'),mm=String(Math.floor(r%3600/60)).padStart(2,'0'),ss=String(r%60).padStart(2,'0');
+    $('ctTime').textContent=(d?d+'日 ':'')+hh+':'+mm+':'+ss;return;}
+  $('ctLive').style.display='none';$('ctEnd').style.display='block';$('bNews').style.display='none';
+  if(ctTick.loaded||ctTick.busy||!RANK_URL)return;ctTick.busy=1;
+  rkApi({board:'all',pid:SAVE.pid,until:CONTEST.end}).then(d=>{ctTick.busy=0;if(!d||!d.ok)throw 0;ctTick.loaded=1;
+    $('ctList').innerHTML=d.top.slice(0,CONTEST.top).map(x=>'<div class="ct-row"><span class="p">'+escH(x.pos)+'位</span><span class="n">'+escH(x.name)+'</span><span class="k">'+Number(x.km).toLocaleString()+'km</span><span class="pz">🎁</span></div>').join('')||'<div class="ct-msg">記録がありません</div>';})
+  .catch(()=>{ctTick.busy=0;$('ctList').innerHTML='<div class="ct-msg">結果を読み込めませんでした。通信を確認してね</div>';setTimeout(()=>{},0);});
+}
+setInterval(()=>{if(state==='title')ctTick();},1000);
+$('ctMore').addEventListener('click',()=>{AU.init();rkBoard='all';show('rank');rkLoad();});
 async function rkLoad(){
   for(const t of document.querySelectorAll('.rtab'))t.classList.toggle('on',t.dataset.b===rkBoard);
-  const board=rkBoard==='week'?'week-'+weekId():rkBoard==='hell'?'hell':'all';
-  $('rkSub').textContent=rkBoard==='week'?weekLabel(weekId())+'〜 の今週のランキング（月曜0時に切り替わり）':rkBoard==='hell'?'地獄のマグマ界に入ってから進んだ距離（地獄スタートも延長戦も）':'今までのすべての記録（地獄ランキングは別）';
+  const board=rkBoard==='week'?'week-'+weekId():rkBoard==='hell'?'hell':'all',fin=board==='all'&&ctOver();
+  $('rkSub').textContent=rkBoard==='week'?weekLabel(weekId())+'〜 の今週のランキング（月曜0時に切り替わり）':rkBoard==='hell'?'地獄のマグマ界に入ってから進んだ距離（地獄スタートも延長戦も）':fin?'最終結果（12/11 23:59 時点）5位まで '+CONTEST.prize:'5位まで '+CONTEST.prize+'！ 12/11 23:59 しめきり（地獄ランキングは別）';
   $('rkMe').textContent='';const L=$('rkList');
   if(!RANK_URL){L.innerHTML='<div class="rk-msg">ランキングは準備中です</div>';return;}
   L.innerHTML='<div class="rk-msg">読み込み中…</div>';const key=board;rkLoad.k=key;
-  try{const d=await rkApi({board,pid:SAVE.pid});if(rkLoad.k!==key)return;if(!d.ok)throw 0;
+  try{const d=await rkApi(fin?{board,pid:SAVE.pid,until:CONTEST.end}:{board,pid:SAVE.pid});if(rkLoad.k!==key)return;if(!d.ok)throw 0;
     if(!d.top.length){L.innerHTML='<div class="rk-msg">まだ誰も登録していません。<br>一番乗りのチャンス！</div>';return;}
-    L.innerHTML=d.top.map(x=>'<div class="rk-row'+(x.me?' me':'')+'"><span class="p">'+escH(x.pos)+'</span><span class="n">'+escH(x.name)+(x.goal?' ✦':'')+'</span><span class="k">'+Number(x.km).toLocaleString()+'km</span></div>').join('');
+    const pzOn=board==='all';
+    L.innerHTML=d.top.map(x=>'<div class="rk-row'+(x.me?' me':'')+(pzOn&&x.pos<=CONTEST.top?' prize':'')+'"><span class="p">'+escH(x.pos)+'</span><span class="n">'+escH(x.name)+(x.goal?' ✦':'')+'</span><span class="k">'+Number(x.km).toLocaleString()+'km</span>'+(pzOn?pzHtml(x):'')+'</div>').join('');
     $('rkMe').textContent=d.me?('あなたは '+d.total+'人中 '+d.me.pos+'位（'+d.me.km.toLocaleString()+'km）'):('参加 '+d.total+'人'+(SAVE.name?'':'　名前を入れて遊ぶと載るよ'));}
   catch(e){if(rkLoad.k===key)L.innerHTML='<div class="rk-msg">ランキングに接続できませんでした。<br>通信を確認してもう一度開いてね</div>';}
 }
@@ -2008,7 +2052,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261210011333';
+const BUILD='20261210013718';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){

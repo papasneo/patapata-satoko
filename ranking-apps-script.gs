@@ -22,11 +22,13 @@ function validBoard_(b) {
 }
 
 // board: 'all'（総合：地獄以外の全部の記録）, 'week-番号'（今週）, 'hell'（地獄専用：地獄に入ってからの距離）
-function ranking_(board, pid) {
+// until（ミリ秒）を渡すと、その時刻までの記録だけで順位を出す（賞レースの締切時点の結果）
+function ranking_(board, pid, until) {
   const rows = sheet_().getDataRange().getValues().slice(1);
   const best = {}, names = {};
   rows.forEach(function (r) {
     const id = String(r[1]); if (!id) return;
+    if (until) { const t = r[0] instanceof Date ? r[0].getTime() : new Date(String(r[0])).getTime(); if (t > until) return; }
     names[id] = String(r[2]);                      // 名前は最新のものを使う
     const bd = String(r[3]);
     if (board === 'all' ? bd === 'hell' : bd !== board) return;   // 総合には地獄ランキングを入れない
@@ -54,7 +56,7 @@ function doGet(e) {
     const p = e.parameter || {};
     const board = String(p.board || 'all');
     if (!validBoard_(board)) return json_({ ok: false, err: 'board' });
-    return json_(ranking_(board, String(p.pid || '')));
+    return json_(ranking_(board, String(p.pid || ''), Number(p.until) || 0));
   } catch (err) {
     return json_({ ok: false, err: String(err) });
   }
