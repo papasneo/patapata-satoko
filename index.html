@@ -1697,8 +1697,8 @@ function endGame(){
   const hs=G.warpStart===6,hk=hellKm(),km=hs?hk:Math.floor(G.dist*KM_PER_PX);
   const base=Math.floor(G.coins),earned=base;
   SAVE.coins+=earned;
-  const hellNew=G.hell&&hk>(SAVE.hellBest||0);if(hellNew)SAVE.hellBest=hk;
-  const isNew=hs?hellNew:km>SAVE.best;if(isNew&&!hs)SAVE.best=km;
+  const hellNew=G.hell&&(!G.warpStart||G.warpStart===6)&&hk>(SAVE.hellBest||0);if(hellNew)SAVE.hellBest=hk;
+  const isNew=hs?hellNew:(!G.warpStart&&km>SAVE.best);if(isNew)SAVE.best=km; // ステージカード・デバッグスタートはベストに入れない（ランキングと合わせる）
   const wid=weekId();if(SAVE.weekId!==wid){SAVE.weekId=wid;SAVE.weekBest=0;}
   if(!G.warpStart&&km>SAVE.weekBest)SAVE.weekBest=km;
   store();
@@ -1719,6 +1719,12 @@ function toast(msg){const t=$('toast');t.textContent=msg;t.style.opacity=1;clear
 const RANK_URL='https://script.google.com/macros/s/AKfycbxpzoZ7AhFu_Ysfcz-LalYKc0rO_jvs-Bzgp9lZzol_fg0LE8WeK1s5xyfgTl2Pk1H1/exec'; // ← Apps ScriptのウェブアプリURLをここに入れる
 if(!SAVE.pid){SAVE.pid=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(36).padStart(2,'0')).join('').slice(0,16);store();}
 SAVE.rkBest=SAVE.rkBest||{};
+if(!SAVE.bestFix){ // 1回だけ：カード/デバッグスタートで入ってしまったベストを、ランキングに登録された記録に戻す
+  const rk=Math.max(0,...Object.entries(SAVE.rkBest).filter(([b])=>b!=='hell').map(([,v])=>v));
+  if(rk>0&&SAVE.best>rk)SAVE.best=Math.max(rk,SAVE.weekBest||0);
+  if(SAVE.rkBest.hell&&(SAVE.hellBest||0)>SAVE.rkBest.hell)SAVE.hellBest=SAVE.rkBest.hell;
+  SAVE.bestFix=1;try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}
+}
 const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rkApi(q,body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
   try{const r=body?await fetch(RANK_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal})
@@ -1973,7 +1979,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261208212913';
+const BUILD='20261210010833';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
