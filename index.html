@@ -1748,7 +1748,7 @@ if(!SAVE.pid){SAVE.pid=Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b
 SAVE.rkBest=SAVE.rkBest||{};
 function backfillRank(){ // 1回だけ：前にステージカードで出してランキングに載らなかったベストを送る（総合・地獄）
   if(SAVE.cardFill||!SAVE.name||!RANK_URL)return;
-  if(SAVE.bestFix||SAVE.pid==='6t3q3y660w4v7265'){SAVE.cardFill=1;store();return;} // 作者の端末（デバッグ記録）は送らない
+  if(SAVE.bestFix){SAVE.cardFill=1;store();return;} // ベストを直したばかりの端末は、元の記録が分からないので送らない
   const rk=Math.max(0,...Object.entries(SAVE.rkBest).filter(([b])=>b!=='hell').map(([,v])=>v)),jobs=[];
   if(SAVE.best>rk)jobs.push({board:'free',km:SAVE.best,goal:SAVE.best>=GOAL_KM});
   if((SAVE.hellBest||0)>(SAVE.rkBest.hell||0))jobs.push({board:'hell',km:SAVE.hellBest,goal:true});
@@ -1969,14 +1969,11 @@ function press(){
   if(state==='play'||state==='goal'){if(!G.hold)sfx('flap');G.hold=true;}
 }
 function release(){if(G)G.hold=false;}
-let dbgTaps=0,dbgT=0;
-stage.addEventListener('pointerdown',e=>{ // デバッグ：タイトルのさとこを10回タップでゴール直前（29,700km）スタート
+stage.addEventListener('pointerdown',e=>{ // タイトルのさとこをタップするとにっこり
   if(state!=='title'||e.target.closest('button'))return;
   const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/SCALE,y=(e.clientY-r.top)/SCALE;
   if(Math.hypot(x-W/2,y-(G.y+25))>85)return;
-  const now=performance.now();if(now-dbgT>1500)dbgTaps=0;dbgT=now;dbgTaps++;
   if(G)G.exprT=0.4,G.expr='happy';
-  if(dbgTaps>=10){dbgTaps=0;AU.init();toast('デバッグ：ゴール直前からスタート');startGame('free',4);G.debug=1;const km=GOAL_KM-300;G.dist=km/KM_PER_PX;G.mile=Math.floor(km/1000);G.nextWX=G.dist+W+260;}
 });
 stage.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;if(state!=='ready'&&state!=='play'&&state!=='goal')return;e.preventDefault();AU.init();pointers.add(e.pointerId);press();});
 addEventListener('pointerup',e=>{pointers.delete(e.pointerId);if(pointers.size===0)release();});
@@ -2011,7 +2008,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261210011132';
+const BUILD='20261210011333';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
