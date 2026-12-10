@@ -465,7 +465,7 @@ function mkVid(k){
   const src=(window.VIDEOS||{})[k];if(!src)return;
   try{const bin=atob(src.split(',')[1]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
     const v=document.createElement('video');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.setAttribute('muted','');v.preload='auto';
-    v.src=URL.createObjectURL(new Blob([u],{type:'video/mp4'}));v.load();VID[k]=v;}catch(e){}
+    v.src=URL.createObjectURL(new Blob([u],{type:'video/mp4'}));v.style.cssText='position:fixed;left:0;bottom:0;width:4px;height:4px;opacity:.01;pointer-events:none;z-index:-1';(document.body||document.documentElement).appendChild(v);v.load();VID[k]=v;}catch(e){}
 }
 mkVid('fever');mkVid('aurora');
 const VST={}; // 動画が本当に進んでいるかを見る（止まっていたら静止画の演出に切り替える）
@@ -473,6 +473,9 @@ const vidOk=k=>{const v=VID[k];if(!(v&&v.readyState>=2&&v.videoWidth>0))return f
   if(st){const now=performance.now();if(v.currentTime!==st.ct){st.ct=v.currentTime;st.at=now;st.ok=true;}
     else if(now-st.at>350){if(v.paused){try{const p=v.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}return st.ok&&now-st.at<700;}}
   return true;};
+function warmVid(k){ // フィーバー直前に動画を起こしておく（スマホが止めたデコーダを先に再開させる）
+  const v=VID[k];if(!v||!v.paused)return;try{v.currentTime=0;const p=v.play();if(p&&p.then)p.then(()=>{setTimeout(()=>{if(!(G&&G.cutin>0)){v.pause();try{v.currentTime=0;}catch(e){}}},120);}).catch(()=>{});}catch(e){}
+}
 function playVid(k){const v=VID[k];if(!v)return;VST[k]={ct:-1,at:performance.now(),ok:false};try{v.currentTime=0;const p=v.play();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
 function unlockVids(){for(const k in VID){const v=VID[k];if(v.dataset.u)continue;v.dataset.u=1;try{const p=v.play();if(p&&p.then)p.then(()=>{v.pause();v.currentTime=0;}).catch(()=>{});}catch(e){}}}
 const SK=100/933; // 元画像px → ゲームpx（頭の中心=元画像(512,300)）
@@ -794,11 +797,11 @@ function take(it,ix){
     case'ramen':
       if(G.fever>0){G.coins+=5;popText(ix,it.y-20,'ごちそうさま +5','#ffe680');sfx('coin');}
       else if(G.drunk===3){ms('shime');G.drunk=0;G.drunkT=0;G.ramen=0;popText(ix,it.y-24,'シメのラーメン！','#ffe680');say('シメのラーメンきた〜！');G.cutin=CUTIN_T;playVid('fever');G.shake=0.35;AU.setMode('off');G.chorus=AU.playChorus();if(!G.chorus)sfx('fever');}
-      else if(++G.ramen<ramenNeed()){popText(ix,it.y-24,'ラーメン '+G.ramen+'/'+ramenNeed(),'#ffe680');say(G.ramen<ramenNeed()-1?'ラーメンみっけ！':'あと1杯でフィーバー！');sfx('aura');setExpr('happy');}
+      else if(++G.ramen<ramenNeed()){if(G.ramen===ramenNeed()-1)warmVid('fever');popText(ix,it.y-24,'ラーメン '+G.ramen+'/'+ramenNeed(),'#ffe680');say(G.ramen<ramenNeed()-1?'ラーメンみっけ！':'あと1杯でフィーバー！');sfx('aura');setExpr('happy');}
       else{G.ramen=0;G.cutin=CUTIN_T;playVid('fever');G.shake=0.35;AU.setMode('off');G.chorus=AU.playChorus();if(!G.chorus)sfx('fever');}
       burst(ix,it.y,'#ffd36b',24,300);break;
     case'beer':{
-      const lv=Math.min(3,G.drunk+1),d=DRUNK[lv];G.drunk=lv;G.drunkT=d.t+(lv<3?bf('horoT'):0);ms('beer');
+      const lv=Math.min(3,G.drunk+1),d=DRUNK[lv];G.drunk=lv;if(lv===3)warmVid('fever');G.drunkT=d.t+(lv<3?bf('horoT'):0);ms('beer');
       const lines=[null,'かんぱ〜い！','ごきげんじゃん〜！','だいちゃ〜ん…もう一軒いこっか〜'];
       say(lines[lv]);popText(ix,it.y-24,d.name+'！ コイン×'+d.mul,'#ffd0a0');sfx(lv===3?'pop':'coin');setExpr('happy',1);
       burst(ix,it.y,'#ffe08a',18,220);if(lv===3)G.shake=0.25;G.drunkSafe=true;break;}
@@ -2131,7 +2134,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261210192251';
+const BUILD='20261210230430';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
