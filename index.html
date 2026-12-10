@@ -1853,6 +1853,12 @@ function backfillRank(){ // 1回だけ：前にステージカードで出して
     .then(r=>{if(r.every(x=>x)){SAVE.cardFill=1;store();toast('前の記録をランキングに登録したよ');}});
 }
 setTimeout(()=>{try{backfillRank();}catch(e){}},3000);
+// ===== 個別プレゼント（プレイヤーIDあて・1回だけ） =====
+const GIFTS=[
+  {id:'g1-kanayan',pid:'0w383x176q453p3k',coins:20000,msg:'機種変更のおわびに 20,000 SatoCoin をプレゼント！'},
+];
+setTimeout(()=>{try{SAVE.gifts=SAVE.gifts||{};for(const g of GIFTS){if(g.pid!==SAVE.pid||SAVE.gifts[g.id])continue;
+  SAVE.coins+=g.coins;SAVE.gifts[g.id]=1;store();refreshTitle();toast(g.msg);sfx('coin');}}catch(e){}},1800);
 const escH=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function rkApi(q,body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
   try{const r=body?await fetch(RANK_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body),signal:ctl.signal})
@@ -2125,7 +2131,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261210165741';
+const BUILD='20261210192251';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
