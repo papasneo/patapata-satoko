@@ -129,6 +129,16 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 .rk-row .pz{grid-column:2/4;font-size:.75em;color:#e0007a;text-align:left;margin-top:-.2em}
 .rk-row.prize{background:#fff6d6}
 #ctres{justify-content:center;background:rgba(30,15,70,.55)}
+#settings{justify-content:center;background:rgba(30,15,70,.55)}
+.set-card{text-align:left}.set-card .news-h{text-align:center}
+.set-sec{background:#f6f0ff;border-radius:.9em;padding:.6em .7em;margin:.5em 0;display:flex;flex-direction:column;gap:.4em}
+.set-h{font-weight:900;color:#6b45b0}
+.set-p{margin:0;font-size:.78em;line-height:1.5;color:#4a2d8a}.set-p b{color:#c2407e}
+.set-ta{width:100%;box-sizing:border-box;font:inherit;font-size:.7em;border:2px solid #d8c8f5;border-radius:.6em;padding:.4em;resize:none;word-break:break-all;background:#fff;color:#4a2d8a}
+.set-sec .btn{font-size:.8em;padding:.45em .8em;margin:0}
+.set-card{max-height:92%}
+.set-msg:empty{display:none}
+.set-msg{font-size:.8em;font-weight:800;color:#c2407e;min-height:1em}
 #news{justify-content:center;background:rgba(30,15,70,.55)}
 .news-card{max-height:84%;overflow:auto}
 .news-h{font-size:1.6em;font-weight:900;color:#6b45b0}
@@ -181,6 +191,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 <button id="pauseBtn" aria-label="一時停止" style="display:none"><i></i><i></i></button>
 
 <div id="title" class="screen show">
+  <button id="bSet" aria-label="設定" style="position:absolute;top:.7em;right:3.6em;width:2.4em;height:2.4em;border-radius:50%;border:none;background:rgba(255,255,255,.85);font-size:1em;z-index:6;cursor:pointer;box-shadow:0 .15em 0 rgba(107,69,176,.4)">⚙️</button>
   <button class="news-chip" id="bNews" style="position:absolute;top:.85em;left:.7em;margin:0;z-index:6">お知らせ<span class="news-dot" id="newsDot"></span></button>
   <div class="top">
     <div class="logo" id="logoTxt"><span class="l1">ぱたぱた</span><span class="l2">さとこ</span></div><img id="logoImg" alt="ぱたぱたさとこ" style="display:none;width:92%;max-width:24em;filter:drop-shadow(0 .2em .3em rgba(90,60,140,.35))">
@@ -351,6 +362,25 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <div class="ct-msg" style="margin:.4em 0">🎁 ＝ PayPay 1000円</div>
     <button class="ct-more" id="ctMore">ランキングをぜんぶ見る</button>
     <button class="btn big" id="bCtClose" style="margin-top:.6em">とじる</button>
+  </div>
+</div>
+<div id="settings" class="screen">
+  <div class="card news-card set-card">
+    <div class="news-h">設定</div>
+    <div class="set-sec">
+      <div class="set-h">機種変更のコード</div>
+      <p class="set-p">SatoCoin・きせかえ・カード・記録・名前をまるごとコードに。新しいスマホで貼り付けてね。<b>人には見せないでね</b></p>
+      <textarea id="setCode" class="set-ta" readonly rows="2"></textarea>
+      <button class="btn" id="bSetCopy">コードをコピー</button>
+    </div>
+    <div class="set-sec">
+      <div class="set-h">コードを貼り付け（新しいスマホ）</div>
+      <p class="set-p"><b>このスマホのデータは上書きされるよ</b></p>
+      <textarea id="setIn" class="set-ta" rows="2" placeholder="ここにコードを貼り付け"></textarea>
+      <div class="set-msg" id="setMsg"></div>
+      <button class="btn" id="bSetLoad">引き継ぐ</button>
+    </div>
+    <button class="btn big" id="bSetClose">とじる</button>
   </div>
 </div>
 <div id="news" class="screen">
@@ -1719,7 +1749,38 @@ function render(){
 }
 
 // ===== 画面遷移 =====
-function show(id){for(const s of ['title','result','pause','closet','how','rank','first','missions','warp','goalres','news','ctres'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
+function show(id){for(const s of ['title','result','pause','closet','how','rank','first','missions','warp','goalres','news','ctres','settings'])$(s).classList.toggle('show',s===id);setTimeout(()=>{try{syncUpd();}catch(e){}},0);}
+// ===== 機種変更（データ引き継ぎ） =====
+const TR_PRE='PPS1-';
+async function trMake(){ // SAVEをまるごと圧縮してコードにする
+  const txt=JSON.stringify(SAVE);let bytes=new TextEncoder().encode(txt),z='j';
+  try{if(window.CompressionStream){const st=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(st).arrayBuffer());z='z';}}catch(e){bytes=new TextEncoder().encode(txt);z='j';}
+  let b='';for(let i=0;i<bytes.length;i++)b+=String.fromCharCode(bytes[i]);
+  return TR_PRE+z+btoa(b).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function trRead(code){
+  code=String(code||'').replace(/\s+/g,'');if(!code.startsWith(TR_PRE))throw 'form';
+  const z=code[TR_PRE.length],b=atob(code.slice(TR_PRE.length+1).replace(/-/g,'+').replace(/_/g,'/'));
+  let bytes=new Uint8Array(b.length);for(let i=0;i<b.length;i++)bytes[i]=b.charCodeAt(i);
+  if(z==='z'){const st=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw'));bytes=new Uint8Array(await new Response(st).arrayBuffer());}
+  const d=JSON.parse(new TextDecoder().decode(bytes));
+  if(!d||typeof d!=='object'||typeof d.coins!=='number'||!d.pid)throw 'data';
+  return d;
+}
+let trArmed=0;
+$('bSet').addEventListener('click',async()=>{AU.init();show('settings');$('setMsg').textContent='';$('setIn').value='';trArmed=0;$('bSetLoad').textContent='引き継ぐ';$('setCode').value='作成中…';
+  try{$('setCode').value=await trMake();}catch(e){$('setCode').value='コードを作れませんでした';}});
+$('bSetCopy').addEventListener('click',async()=>{const v=$('setCode').value;
+  try{await navigator.clipboard.writeText(v);toast('コピーしたよ！新しいスマホで貼り付けてね');}
+  catch(e){const t=$('setCode');t.removeAttribute('readonly');t.select();try{document.execCommand('copy');toast('コピーしたよ！');}catch(e2){toast('長押しでコピーしてね');}t.setAttribute('readonly','');}});
+$('setIn').addEventListener('input',()=>{trArmed=0;$('bSetLoad').textContent='引き継ぐ';$('setMsg').textContent='';});
+$('bSetLoad').addEventListener('click',async()=>{
+  let d;try{d=await trRead($('setIn').value);}catch(e){$('setMsg').textContent='コードが正しくないみたい。もう一度コピーして貼り付けてね';return;}
+  if(!trArmed){trArmed=1;$('setMsg').textContent=(d.name?'「'+d.name+'」':'')+' SatoCoin '+Number(d.coins).toLocaleString()+'・ベスト '+Number(d.best||0).toLocaleString()+'km のデータ。このスマホのデータは消えるよ。よければもう一度押してね';$('bSetLoad').textContent='上書きして引き継ぐ';return;}
+  try{localStorage.setItem(SKEY,JSON.stringify(d));}catch(e){$('setMsg').textContent='保存できませんでした';return;}
+  $('setMsg').textContent='引き継ぎ完了！読み込み直すね…';setTimeout(()=>location.reload(),900);
+});
+$('bSetClose').addEventListener('click',()=>show('title'));
 const NEWS_VER=1;
 $('bNews').addEventListener('click',()=>show('news'));
 $('bNewsClose').addEventListener('click',()=>{SAVE.newsSeen=NEWS_VER;store();$('newsDot').style.display='none';show('title');});
@@ -2064,7 +2125,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261210014104';
+const BUILD='20261210165741';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
