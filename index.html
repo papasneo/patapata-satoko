@@ -1902,11 +1902,11 @@ async function rkSend(){
 }
 function saveName(v){v=String(v||'').replace(/[\r\n\t]/g,' ').trim().slice(0,12);if(!v){toast('名前を入れてね');return false;}SAVE.name=v;store();toast(v+' で登録するよ');return true;}
 $('nmSave').addEventListener('click',()=>{if(saveName($('nmIn').value)){$('nmRow').style.display='none';rkSend();}});
-const CONTEST={id:'paypay-2026-12',name:'PayPayギフト杯',end:Date.UTC(2026,11,11,14,59,59),top:5,prize:'PayPay 1000円'}; // 12/11 23:59:59（日本時間）締切
+const CONTEST={off:true,id:'paypay-2026-12',name:'PayPayギフト杯',end:Date.UTC(2026,11,11,14,59,59),top:5,prize:'PayPay 1000円'}; // 12/11 23:59:59（日本時間）締切
 const ctOver=()=>Date.now()>CONTEST.end;
 const pzHtml=(x,cls)=>x.pos<=CONTEST.top?'<span class="pz">🎁 '+CONTEST.prize+'</span>':'';
 function ctTick(){
-  const box=$('contest');if(!box)return;box.style.display='block';
+  const box=$('contest');if(!box)return;if(CONTEST.off){box.style.display='none';return;}box.style.display='block';
   if(!ctOver()){$('ctLive').style.display='block';$('ctEnd').style.display='none';
     let r=Math.max(0,Math.floor((CONTEST.end-Date.now())/1000));const d=Math.floor(r/86400);r%=86400;
     const hh=String(Math.floor(r/3600)).padStart(2,'0'),mm=String(Math.floor(r%3600/60)).padStart(2,'0'),ss=String(r%60).padStart(2,'0');
@@ -1926,7 +1926,7 @@ $('bCtClose').addEventListener('click',()=>{SAVE.ctHide=SAVE.ctHide||{};SAVE.ctH
 // (ランキングをぜんぶ見るボタンは結果ポップアップから外した)
 async function rkLoad(){
   for(const t of document.querySelectorAll('.rtab'))t.classList.toggle('on',t.dataset.b===rkBoard);
-  const board=rkBoard==='week'?'week-'+weekId():rkBoard==='hell'?'hell':'all',fin=false,live=board==='all'&&!ctOver();
+  const board=rkBoard==='week'?'week-'+weekId():rkBoard==='hell'?'hell':'all',fin=false,live=board==='all'&&!ctOver()&&!CONTEST.off;
   $('rkSub').textContent=rkBoard==='week'?weekLabel(weekId())+'〜 の今週のランキング（月曜0時に切り替わり）':rkBoard==='hell'?'地獄のマグマ界に入ってから進んだ距離（地獄スタートも延長戦も）':live?'5位まで '+CONTEST.prize+'！ 12/11 23:59 しめきり（地獄ランキングは別）':'今までのすべての記録（地獄ランキングは別）';
   $('rkMe').textContent='';const L=$('rkList');
   if(!RANK_URL){L.innerHTML='<div class="rk-msg">ランキングは準備中です</div>';return;}
@@ -2146,7 +2146,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261211234939';
+const BUILD='20261215001719';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
