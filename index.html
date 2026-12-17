@@ -323,7 +323,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
         <dt>夜のカラス（敵）</dt><dd>フィンランドの夜から出てくる。ぶつかったらおしまい。フィーバー中なら吹っ飛ばせる</dd>
       </dl>
       <h3>ランキング</h3>
-      <p>「今週」は月曜0時に切り替わるランキング、「総合」は今までの全部の記録。自己ベストを出すと自動で登録されるよ（ステージカードの記録もOK。地獄スタートは「地獄」ランキングだけ）。</p>
+      <p>「今週」は月曜0時に切り替わるランキング、「総合」は今までの全部の記録、「🌙帰り道」は帰り道だけの記録。自己ベストを出すと自動で登録されるよ（ステージカードの記録もOK。地獄スタートは「地獄」ランキングだけ）。</p>
       <p style="font-size:.85em;color:#8a6bb8;margin-top:1em">BGM：MusMus（地獄のマグマ界「復讐者」）</p>
     </div>
     <button class="btn big" id="bHowClose">わかった！</button>
@@ -332,7 +332,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
 <div id="rank" class="screen">
   <div class="card rk-card">
     <div class="r-title">ランキング</div>
-    <div class="tabs"><button class="tab rtab on" data-b="week">今週</button><button class="tab rtab" data-b="all">総合</button><button class="tab rtab" data-b="hell">地獄</button></div>
+    <div class="tabs"><button class="tab rtab on" data-b="week">今週</button><button class="tab rtab" data-b="all">総合</button><button class="tab rtab" data-b="return">🌙帰り道</button><button class="tab rtab" data-b="hell">地獄</button></div>
     <div class="rk-sub" id="rkSub"></div>
     <div class="rk-list" id="rkList"></div>
     <div class="rk-me" id="rkMe"></div>
@@ -408,6 +408,7 @@ body{font-family:"Hiragino Maru Gothic ProN","Hiragino Maru Gothic Pro","Kosugi 
     <div class="news-h">お知らせ</div>
     <div class="news-date">12月17日</div>
     <ul class="news-list">
+      <li><b>🌙 帰り道ランキングができたよ！</b><br>ランキング画面の「🌙帰り道」タブで、帰り道だけの順位が見られるように。自己ベストを出すと自動で登録されるよ。梅田まで帰れたら✦マーク！ でも、帰れた先には…現実が待っているかも。</li>
       <li><b>🌙 新コース「おかえり、梅田」が登場！</b><br>オーロラに1回ゴールすると解放。夜のフィンランドから夜明けのシベリア、夕焼けの関空を飛んで、夜の梅田へ帰ろう！</li>
       <li><b>帰り道は全部あたらしい装備</b><br>SatoCoinは持ち越しできるけど、羽・衣装・小物・カードは帰り道専用の新規だけ。シナモンロール3つで「おみやげフィーバー」！</li>
       <li><b>眠気とコーヒーに注意</b><br>帰り道は眠くなってくるよ。コーヒーで目を覚まして、でも飲みすぎると手が震える…！ 眠気雲と夜のカラスにも気をつけて。</li>
@@ -530,7 +531,7 @@ SAVE.ret=Object.assign({owned:{},eq:{wing:'r_moon',outfit:'r_night_pajama',acc:[
 SAVE.ret.owned=Object.assign({'wing:r_moon':1,'outfit:r_night_pajama':1},SAVE.ret.owned||{});
 SAVE.ret.eq=Object.assign({wing:'r_moon',outfit:'r_night_pajama',acc:[]},SAVE.ret.eq||{});
 SAVE.ret.lv=SAVE.ret.lv||{};SAVE.ret.cards=SAVE.ret.cards||{};SAVE.ret.cardSet=SAVE.ret.cardSet||[];SAVE.ret.warp=SAVE.ret.warp||{};
-if((SAVE.best||0)>=GOAL_KM||(SAVE.weekBest||0)>=GOAL_KM||(SAVE.hellBest||0)>0||Math.max(0,...Object.entries(SAVE.rkBest||{}).filter(([b])=>b!=='hell').map(([,v])=>v||0))>=GOAL_KM)SAVE.returnOpen=1; // 既にゴール済みの人は解放済み（ベスト表示がずれている端末も救う）
+if((SAVE.best||0)>=GOAL_KM||(SAVE.weekBest||0)>=GOAL_KM||(SAVE.hellBest||0)>0||Math.max(0,...Object.entries(SAVE.rkBest||{}).filter(([b])=>b!=='hell'&&b!=='return').map(([,v])=>v||0))>=GOAL_KM)SAVE.returnOpen=1; // 既にゴール済みの人は解放済み（ベスト表示がずれている端末も救う）
 const returnUnlocked=()=>!!SAVE.returnOpen||DEBUG_RETURN;
 // ===== きせかえ =====
 const SHOP={
@@ -794,7 +795,7 @@ function makeG(){
     obs:[],items:[],parts:[],pops:[],nextWX:W+260,lastGap:H*0.45,
     barrier:false,inv:0,fever:0,cutin:0,daichan:0,daiFade:0,dc:{x:0,y:0},
     ramen:0,wind:0,drunk:0,gust:0,gustDir:0,hw:0,hwDir:0,sky:0,skyAcc:0,skyItem:0,flash:0,newCards:[],revives:0,enemies:[],bullets:[],reflect:0,stage:null,drunkT:0,cnt:{aura:4+Math.floor(rng()*3),ramen:4+Math.floor(rng()*3),dai:15+Math.floor(rng()*5),beer:3+Math.floor(rng()*3),enemy:3,refl:2,ev:7+Math.floor(rng()*4),ncrow:4+Math.floor(rng()*3),sleep:4+Math.floor(rng()*3),boss:5,shieldDrop:7},
-    goalDone:false,goalT:0,speech:null,banner:null,shake:0,expr:'normal',exprT:0,dieT:0,spin:0,mile:0,return:false,cinnamon:0,sleep:0,coffeeLv:0,coffeeT:0,shieldCharges:0,slept:false,fireworks:[]};
+    goalDone:false,goalT:0,speech:null,banner:null,shake:0,expr:'normal',exprT:0,dieT:0,spin:0,mile:0,return:false,reality:false,realityT:0,cinnamon:0,sleep:0,coffeeLv:0,coffeeT:0,shieldCharges:0,slept:false,fireworks:[]};
 }
 
 function spawnNext(){
@@ -803,17 +804,18 @@ function spawnNext(){
   const skip=wx>=GOAL_PX-120&&wx<=GOAL_PX+W+900; // ゴール演出の区間は障害物なし
   if(!skip){
     const hk=G.hell?Math.min(1,(km-(G.hellKm0||GOAL_KM))/8000):0;
-    const gap=(G.hell?lerp(182,154,hk):G.return?lerp(232,162,Math.min(1,km/22000)):km>=GOAL_KM?168:lerp(250,172,Math.min(1,km/15000)))+bf('gap')+(areaIdx(km)===3||areaIdx(km)===4?bf('northGap'):0), maxD=(G.return?160:150)+Math.min(1,km/15000)*(G.return?90:80); // 帰り道は隙間が狭く、上下の振れも大きい
+    const gap=(G.hell?lerp(182,154,hk):G.return?lerp(232,162,Math.min(1,km/22000)):km>=GOAL_KM?168:lerp(250,172,Math.min(1,km/15000)))+bf('gap')+(areaIdx(km)===3||areaIdx(km)===4?bf('northGap'):0), maxD=((G.return&&!G.reality)?160:150)+Math.min(1,km/15000)*((G.return&&!G.reality)?90:80); // 帰り道は隙間が狭く、上下の振れも大きい
     let c=G.lastGap+(rng()*2-1)*maxD; c=clamp(c,90+gap/2,H-80-gap/2); G.lastGap=c;
     const colW=66;
-    G.obs.push({wx,w:colW,top:c-gap/2,bot:c+gap/2,area:G.return?rAreaIdx(km):areaIdx(km),seed:rng(),fly:null,ret:!!G.return});
+    G.obs.push({wx,w:colW,top:c-gap/2,bot:c+gap/2,area:G.reality?6:G.return?rAreaIdx(km):areaIdx(km),seed:rng(),fly:null,ret:!!G.return&&!G.reality});
     if(rng()<0.6){const n=3+Math.floor(rng()*3);for(let i=0;i<n;i++)G.items.push({type:'coin',wx:wx+colW/2+(i-(n-1)/2)*28,y:c,taken:false});}
     G.cnt.aura--;G.cnt.ramen--;G.cnt.dai--;G.cnt.beer--;G.cnt.ev--;
     if(G.return){ // 帰り道の新敵：眠気雲と夜のカラス、25,000kmからはカラスの親分
-      if(km>=1500&&km<GOAL_KM-400&&(--G.cnt.sleep)<=0){G.cnt.sleep=5+Math.floor(rng()*3);G.items.push({type:'sleepcloud',wx:wx+colW+spacing*0.45,y:clamp(c+(rng()*2-1)*70,130,H-150),taken:false,ph:rng()*6});}
-      if(km>=4000&&km<GOAL_KM-400&&(--G.cnt.ncrow)<=0){G.cnt.ncrow=6+Math.floor(rng()*3);G.items.push({type:'ncrow',wx:wx+colW+spacing*0.6,y:clamp(c+(rng()*2-1)*80,130,H-150),vx:205,ph:rng()*6,taken:false});}
+      if(km>=1500&&(km<GOAL_KM-400||G.reality)&&(--G.cnt.sleep)<=0){G.cnt.sleep=5+Math.floor(rng()*3);G.items.push({type:'sleepcloud',wx:wx+colW+spacing*0.45,y:clamp(c+(rng()*2-1)*70,130,H-150),taken:false,ph:rng()*6});}
+      if(km>=4000&&(km<GOAL_KM-400||G.reality)&&(--G.cnt.ncrow)<=0){G.cnt.ncrow=6+Math.floor(rng()*3);G.items.push({type:'ncrow',wx:wx+colW+spacing*0.6,y:clamp(c+(rng()*2-1)*80,130,H-150),vx:205,ph:rng()*6,taken:false});}
       if(km>=25000&&km<GOAL_KM-600&&(--G.cnt.boss)<=0){G.cnt.boss=9+Math.floor(rng()*4);G.items.push({type:'bossT',wx:wx+colW+spacing*0.3,y:0,taken:false,trigger:true});}
-      if(km>=25000&&km<GOAL_KM-400&&(--G.cnt.shieldDrop)<=0){G.cnt.shieldDrop=10+Math.floor(rng()*5);G.items.push({type:'alarmshield',wx:wx+colW+spacing*0.5,y:clamp(c+(rng()*2-1)*60,130,H-150),taken:false});}
+      if(km>=25000&&(km<GOAL_KM-400||G.reality)&&(--G.cnt.shieldDrop)<=0){G.cnt.shieldDrop=10+Math.floor(rng()*5);G.items.push({type:'alarmshield',wx:wx+colW+spacing*0.5,y:clamp(c+(rng()*2-1)*60,130,H-150),taken:false});}
+      if(G.reality&&(--G.cnt.enemy)<=0){G.cnt.enemy=7+Math.floor(rng()*3);G.items.push({type:'enemyT',wx:wx+colW+spacing*0.3,y:0,taken:false,trigger:true,lv:3});} // 現実の鬼（地獄と同じ）
     }else if(km>=ENEMY_KM&&km<GOAL_KM-400||G.hell){if((--G.cnt.enemy)<=0){G.cnt.enemy=G.hell?7+Math.floor(rng()*3):6+Math.floor(rng()*4);G.items.push({type:'enemyT',wx:wx+colW+spacing*0.3,y:0,taken:false,trigger:true,lv:Math.min(3,1+Math.floor((km-ENEMY_KM)/6000))});}}
     if(G.cnt.ev<=0&&km<GOAL_KM-300){ // ランダムイベント（今週のコースでも全員同じ並び）
       G.cnt.ev=Math.max(5,Math.round((11+Math.floor(rng()*7))*(1-Math.min(0.5,bf('eventFreq')))));const r=rng(),ey=clamp(c+(rng()*2-1)*60,140,H-160),rb=Math.min(0.3,0.12*(1+bf('rainbowFreq')*4));
@@ -862,10 +864,11 @@ function enterArea(a){G.prevArea=G.area;G.area=a;G.areaFade=0;
 function showGoalRes(){
   state='goalres';G.hold=false;AU.setMode('aurora');
   $('grTitle').textContent=G.return?'おかえり！！':'GOAL！';$('grTitle').style.fontSize=G.return?'1.9em':'';
-  $('grLine').textContent=G.return?'「梅田だーー！ ただいまーー！」':'「オーロラ見れたね…！ 天才じゃん！」';
-  $('bHell').style.display=G.return?'none':'';
+  $('grLine').textContent=G.return?'「梅田だーー！ ただいまーー！ ……あれ、目覚ましが鳴ってる…？」':'「オーロラ見れたね…！ 天才じゃん！」';
+  $('bHell').style.display='';
+  $('bHell').innerHTML=G.return?'地獄の現実へ<small>現実に戻ってしまった…記録はそのまま伸びる</small>':'激高難易度の延長戦へ<small>地獄のマグマ界・記録はそのまま伸びる</small>';
   $('bOkaeri').style.display=G.return?'none':'';
-  $('bGoalEnd').textContent=G.return?'記録してタイトルへ':'ここで終わって記録する';
+  $('bGoalEnd').textContent=G.return?'ここで終わって記録する':'ここで終わって記録する';
   $('grKm').textContent=Math.floor(G.dist*KM_PER_PX).toLocaleString();$('grCoin').textContent=Math.floor(G.coins).toLocaleString();
   if(window.ASSETS&&window.ASSETS.result_goal){$('grImg').src=window.ASSETS.result_goal;$('grImg').style.display='block';}
   const d=(G.msDone||[]),nc=(G.newCards||[]);$('grMs').innerHTML=d.map(x=>'<div>ミッション達成「'+escH(x.t)+'」</div>').join('')+nc.map(c=>'<div>カード「'+escH(c.name)+'」ゲット</div>').join('');$('grMs').style.display=(d.length||nc.length)?'block':'none';
@@ -884,7 +887,13 @@ function startHell(){ // ゴール後の延長戦から地獄へ
   G.warn={t:0,hell:1};sfx('warn');G.stage={name:'地獄のマグマ界',num:'∞',t:-3};say('え…ここどこ！？あつっ！');
   setTimeout(()=>{if(SAVE.hellOpen===1&&state==='play'){SAVE.hellOpen=2;store();toast('地獄スタートが解放されたよ！');}},4500);
 }
-$('bHell').addEventListener('click',startHell);
+function startReality(){ // 帰り道ゴール後の延長「地獄の現実」（難易度は地獄のマグマ界と同じ水準）
+  show(null);AU.init();G.reality=true;G.hell=1;G.hellKm0=GOAL_KM;G.prevArea=5;G.area=6;G.areaFade=0;G.flash=0.8;G.inv=2;
+  G.enemies=[];G.bullets=[];G.enemyCool=12;G.cnt.enemy=6;G.cnt.hdai=5;G.nextWX=G.dist+W+900;G.realityT=9;
+  state='play';AU.decode('hell');AU.setMode('normal');
+  G.warn={t:0,hell:1,reality:1};sfx('warn');G.stage={name:'地獄の現実',num:'∞',t:-3};say('現実に戻ってしまった…！',3);
+}
+$('bHell').addEventListener('click',()=>{if(G&&G.return)startReality();else startHell();});
 $('bOkaeri').addEventListener('click',()=>{AU.init();if(G&&!G.return&&G.goalDone){SAVE.coins+=Math.floor(G.coins);const km=Math.floor(G.dist*KM_PER_PX);if(km>SAVE.best)SAVE.best=km;SAVE.returnOpen=1;store();}startGame('return');});
 $('bGoalEnd').addEventListener('click',()=>{AU.setMode('off');endGame();});
 function startReturnGoal(){G.sky=0;G.hw=0;G.enemies=[];G.bullets=[];
@@ -1144,12 +1153,13 @@ function update(dt){
       G.drunk--;G.drunkT=G.drunk?DRUNK[G.drunk].t:0;}}
   if(G.drunk===3&&Math.random()<dt*0.8)popText(SX()+20,G.y-30,'ヒック','#ffd0e0');
   if(G.return&&state==='play'){ // 眠気とコーヒーの時間経過
-    if(G.fever<=0)G.sleep=Math.min(100,G.sleep+dt*RET_DIFF.sleepRate*(1-bf('sleepResist'))*(1+G.area*RET_DIFF.sleepAreaMul));
+    if(G.fever<=0)G.sleep=Math.min(100,G.sleep+dt*RET_DIFF.sleepRate*(1-bf('sleepResist'))*(1+Math.min(G.area,5)*RET_DIFF.sleepAreaMul));
     if(G.coffeeLv>0){G.coffeeT-=dt;if(G.coffeeT<=0){G.coffeeLv--;G.coffeeT=G.coffeeLv?COFFEE[G.coffeeLv].t:0;if(G.coffeeLv===0)popText(SX(),G.y-50,'コーヒーが抜けた…','#d8b088');}}
     if(G.sleep>=100)sleepDie();
     if(G.sleep>=80&&Math.random()<dt*0.7)popText(SX()+24,G.y-34,'Zzz','#c8c8ff');
     const rkm=Math.floor(G.dist*KM_PER_PX);
     if(!G.debug&&rkm>(SAVE.ret.maxKm||0)){SAVE.ret.maxKm=rkm;if(rkm%500<2)store();}
+    if(G.reality){G.realityT-=dt;if(G.realityT<=0){G.realityT=13+Math.random()*6;say(['目覚ましが鳴っている…','満員電車が待っている…','今日もお仕事だよ…','現実って、きびしい…','でも、まだ飛べるもん！'][Math.floor(Math.random()*5)]);}}
   }
   if(G.daichan>0){G.daichan-=dt;if(G.daichan<=0){G.daichan=0;G.daiFade=0.6;popText(G.dc.x,G.dc.y-24,'またね〜','#fff');}}
   while(G.nextWX<G.dist+W+120){const no=G.obs.length,ni=G.items.length;spawnNext();if(G.sky>0){G.obs.length=no;G.items.length=ni;}} // 雲の上では地上のコースは見えない
@@ -1396,6 +1406,7 @@ function drawReturnPillar(x,y,w,top){
   face(x+w/2,top?y-72:y+72,'sleepy','#ffffff');
 }
 function drawTop(a,x,y,w){
+  if(a===6&&G&&G.reality){hellRock(x,-20,w,y+20,true);return;}
   if(G&&G.return&&a<6){drawReturnPillar(x,y,w,true);return;}
   if(a===6&&!ok('ob_hell_top')){hellRock(x,-20,w,y+20,true);return;}
   if(pillar(a,'top',x,y,w))return;
@@ -1414,6 +1425,7 @@ function drawTop(a,x,y,w){
   }
 }
 function drawBot(a,x,y,w,seed){
+  if(a===6&&G&&G.reality){hellRock(x,y,w,H+30-y,false);return;}
   if(G&&G.return&&a<6){drawReturnPillar(x,y,w,false);return;}
   if(a===6&&!ok('ob_hell_bottom')){hellRock(x,y,w,H+30-y,false);return;}
   if(pillar(a,'bottom',x,y,w))return;
@@ -1861,7 +1873,7 @@ function drawHUD(){
   if(G.mileFx&&G.mileFx.t<1.6){const t=G.mileFx.t,sc=1+0.45*Math.max(0,1-t/0.9)*(1+Math.sin(t*18)*0.15);ctx.save();ctx.translate(16,30);ctx.scale(sc,sc);ctx.font='900 30px '+FONT;ctx.shadowColor='#ffe066';ctx.shadowBlur=22;otext(km.toLocaleString()+'km',0,-16,Math.floor(t*10)%2?'#fff6a0':'#ffd84a','#b86b00',7);ctx.restore();}
   else{ctx.font='900 30px '+FONT;otext(km.toLocaleString()+'km',16,14,'#ffffff',INK,7);}
   ctx.font='bold 12px '+FONT;
-  otext(G.return?(G.goalDone?'梅田に到着！':'梅田まで あと '+Math.max(0,GOAL_KM-km).toLocaleString()+'km'):G.hell?(G.warpStart===6?'地獄のマグマ界・激高難易度':'地獄 '+hellKm().toLocaleString()+'km ・激高難易度'):G.goalDone?'オーロラ延長戦！':'オーロラまで あと '+Math.max(0,GOAL_KM-km).toLocaleString()+'km',18,50,'#ffffff',INK,5);
+  otext(G.reality?('地獄の現実 '+(km-GOAL_KM).toLocaleString()+'km ・激高難易度'):G.return?(G.goalDone?'梅田に到着！':'梅田まで あと '+Math.max(0,GOAL_KM-km).toLocaleString()+'km'):G.hell?(G.warpStart===6?'地獄のマグマ界・激高難易度':'地獄 '+hellKm().toLocaleString()+'km ・激高難易度'):G.goalDone?'オーロラ延長戦！':'オーロラまで あと '+Math.max(0,GOAL_KM-km).toLocaleString()+'km',18,50,'#ffffff',INK,5);
   const bx=18,bw=W-36,by=74,p=Math.min(1,km/GOAL_KM);
   ctx.fillStyle='rgba(255,255,255,.6)';ctx.beginPath();rrPath(bx,by,bw,8,4);ctx.fill();
   const g=ctx.createLinearGradient(bx,0,bx+bw,0);g.addColorStop(0,'#ffb3d9');g.addColorStop(1,'#9b6ee0');ctx.fillStyle=g;ctx.beginPath();rrPath(bx,by,Math.max(8,bw*p),8,4);ctx.fill();
@@ -1921,7 +1933,7 @@ function drawWarning(){ // シベリア突入の警告
   ctx.textAlign='center';ctx.textBaseline='middle';
   const sc=t<0.3?lerp(1.8,1,easeOut(t/0.3)):1+(blink?0.03:0);ctx.translate(W/2,H*0.36);ctx.scale(sc,sc);
   ctx.font='900 54px '+FONT;ctx.shadowColor='#ff0030';ctx.shadowBlur=24;otext('WARNING',0,-10,blink?'#ff2a4a':'#ffffff','#3a0010',9);ctx.shadowBlur=0;
-  ctx.font='900 20px '+FONT;otext(G.warn.hell?'激高難易度！ 地獄へようこそ':'難易度急上昇！',0,30,'#ffe066','#3a0010',6);
+  ctx.font='900 20px '+FONT;otext(G.warn.reality?'現実に戻ってしまった。':G.warn.hell?'激高難易度！ 地獄へようこそ':'難易度急上昇！',0,30,'#ffe066','#3a0010',6);
   ctx.restore();
 }
 function drawStage(){ // ステージ名を大きく
@@ -2067,7 +2079,7 @@ $('bSetLoad').addEventListener('click',async()=>{
   $('setMsg').textContent='引き継ぎ完了！読み込み直すね…';setTimeout(()=>location.reload(),900);
 });
 $('bSetClose').addEventListener('click',()=>show('title'));
-const NEWS_VER=3;
+const NEWS_VER=4;
 $('bNews').addEventListener('click',()=>show('news'));
 $('bNewsClose').addEventListener('click',()=>{SAVE.newsSeen=NEWS_VER;store();$('newsDot').style.display='none';show('title');});
 function refreshTitle(){
@@ -2118,7 +2130,7 @@ function startPlay(){BF=buffs();G.revives=bf('revive');G.shieldCharges=Math.min(
   G.stage={name:AREAS[G.area].sub,num:G.area+1,t:G.area===3?-3:0};if(G.area===3)warning();say(G.warpStart?'ワープ成功！'+AREAS[G.area].sub+'からいくよ！':AREAS[0].line);}
 let lastCopy='';
 function endGame(){
-  if(G&&G.return){ // 帰り道の結果：コインは共通、記録はローカルのみ（ランキング外部送信なし）
+  if(G&&G.return){ // 帰り道の結果：コインは共通、記録は帰り道ランキング（board='return'）へ
     state='result';
     const km=Math.floor(G.dist*KM_PER_PX),earned=Math.floor(G.coins);
     SAVE.coins+=earned;
@@ -2126,17 +2138,15 @@ function endGame(){
     if(!G.debug&&km>(SAVE.ret.maxKm||0))SAVE.ret.maxKm=km;
     if(G.goalDone&&!G.debug)SAVE.ret.goalDone=true;
     store();
-    $('rTitle').textContent=G.goalDone?'おかえり、梅田！！':G.slept?'寝てしまった…':'あいたっ…';
+    $('rTitle').textContent=G.reality?(G.slept?'現実に負けた…':'現実で力つきた…'):G.goalDone?'おかえり、梅田！！':G.slept?'寝てしまった…':'あいたっ…';
     {const rk=G.goalDone?'result_goal':'result_miss',ri=$('rImg');if(window.ASSETS&&window.ASSETS[rk]){ri.src=window.ASSETS[rk];ri.style.display='block';}}
     $('rKm').textContent=km.toLocaleString();
-    $('rArea').textContent='帰り道・'+RETURN_AREAS[G.area].sub+(G.goalDone?'に到着！':G.slept?'で寝てしまった':'で力つきた');
+    $('rArea').textContent=G.reality?('帰り道・地獄の現実で '+(km-GOAL_KM).toLocaleString()+'km 生き延びた'):'帰り道・'+RETURN_AREAS[Math.min(G.area,5)].sub+(G.goalDone?'に到着！':G.slept?'で寝てしまった':'で力つきた');
     $('rCoin').textContent=earned;$('rBonus').textContent='';$('rTotal').textContent=SAVE.coins.toLocaleString();
     $('rBest').textContent=(SAVE.ret.best||0).toLocaleString();$('rNew').style.display=isNew?'inline-block':'none';
-    $('rLine').textContent=G.goalDone?'「ただいまーー！ おみやげいっぱいだよ！」':G.slept?'「すやすや…梅田はもう少しだったのに…」':isNew?'「帰り道の自己ベスト！天才じゃん！」':'「梅田はもうすぐ…もう一回帰ろっか！」';
-    lastCopy='ぱたぱたさとこ 帰り道 '+km.toLocaleString()+'km'+(G.goalDone?' おかえり達成！':'');
-    ms('km',km-(G.warpStart?RETURN_AREAS[G.warpStart].km:0));msResult();show('result');
-    $('nmRow').style.display='none';
-    $('rkSt').textContent='帰り道ランキングは準備中（記録はこの端末に保存したよ）';
+    $('rLine').textContent=G.reality?'「現実に戻ってしまったけど、ここまで飛べたよ…！」':G.goalDone?'「ただいまーー！ おみやげいっぱいだよ！」':G.slept?'「すやすや…梅田はもう少しだったのに…」':isNew?'「帰り道の自己ベスト！天才じゃん！」':'「梅田はもうすぐ…もう一回帰ろっか！」';
+    lastCopy='ぱたぱたさとこ 帰り道 '+km.toLocaleString()+'km'+(G.goalDone?' おかえり達成！':'')+(G.reality?' 地獄の現実 '+(km-GOAL_KM).toLocaleString()+'km':'');
+    ms('km',km-(G.warpStart?RETURN_AREAS[G.warpStart].km:0));msResult();show('result');rkAfterRun(km);
     return;
   }
   state='result';
@@ -2168,7 +2178,7 @@ SAVE.rkBest=SAVE.rkBest||{};
 function backfillRank(){ // 1回だけ：前にステージカードで出してランキングに載らなかったベストを送る（総合・地獄）
   if(SAVE.cardFill||!SAVE.name||!RANK_URL)return;
   if(SAVE.bestFix){SAVE.cardFill=1;store();return;} // ベストを直したばかりの端末は、元の記録が分からないので送らない
-  const rk=Math.max(0,...Object.entries(SAVE.rkBest).filter(([b])=>b!=='hell').map(([,v])=>v)),jobs=[];
+  const rk=Math.max(0,...Object.entries(SAVE.rkBest).filter(([b])=>b!=='hell'&&b!=='return').map(([,v])=>v)),jobs=[];
   if(SAVE.best>rk)jobs.push({board:'free',km:SAVE.best,goal:SAVE.best>=GOAL_KM});
   if((SAVE.hellBest||0)>(SAVE.rkBest.hell||0))jobs.push({board:'hell',km:SAVE.hellBest,goal:true});
   if(!jobs.length){SAVE.cardFill=1;store();return;}
@@ -2189,9 +2199,10 @@ async function rkApi(q,body){const ctl=new AbortController(),tm=setTimeout(()=>c
 let LAST=null,rkBoard='week';
 function rkAfterRun(km){
   const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
-  const HR=G.hell?{board:'hell',km:hellKm(),goal:true,coins:Math.floor(G.coins),outfit:SAVE.eq.outfit,rid:rid(),sent:false}:null; // 地獄専用ランキング（地獄に入ってからの距離）
+  const HR=(G.hell&&!G.return)?{board:'hell',km:hellKm(),goal:true,coins:Math.floor(G.coins),outfit:SAVE.eq.outfit,rid:rid(),sent:false}:null; // 地獄専用ランキング（地獄に入ってからの距離）
   if(G.debug){LAST=null;$('nmRow').style.display='none';$('rkSt').textContent='デバッグスタートの記録はランキング対象外だよ';return;}
-  if(G.warpStart===6){LAST=HR;}
+  if(G.return){LAST={board:'return',km,goal:G.goalDone,coins:Math.floor(G.coins),outfit:SAVE.ret.eq.outfit,rid:rid(),sent:false};} // 帰り道専用ランキング
+  else if(G.warpStart===6){LAST=HR;}
   else{const board='week-'+weekId(); // 今週のランキング（総合にも入る）
   LAST={board,km,goal:G.goalDone,coins:Math.floor(G.coins),outfit:SAVE.eq.outfit,rid:rid(),sent:false,hell:HR};}
   $('nmRow').style.display=SAVE.name?'none':'flex';$('nmIn').value='';
@@ -2203,11 +2214,11 @@ async function rkSend(){
   const R=LAST;if(!R||!RANK_URL||!SAVE.name)return;
   if(R.hell&&!R.hell.sent&&R.hell.km>(SAVE.rkBest.hell||0)){const H=R.hell;rkApi(null,{pid:SAVE.pid,name:SAVE.name,board:'hell',km:H.km,goal:true,coins:H.coins,outfit:H.outfit,rid:H.rid}).then(d=>{if(d&&d.ok){H.sent=true;SAVE.rkBest.hell=Math.max(SAVE.rkBest.hell||0,H.km);store();toast('地獄ランキングにも登録したよ');}}).catch(()=>{});}
   if(R.sent)return;
-  if(R.km<=(SAVE.rkBest[R.board]||0)){$('rkSt').textContent=(R.board==='hell'?'地獄':'')+'ベスト '+(SAVE.rkBest[R.board]).toLocaleString()+'km でランキングに参加中';return;}
+  if(R.km<=(SAVE.rkBest[R.board]||0)){$('rkSt').textContent=(R.board==='hell'?'地獄':R.board==='return'?'🌙帰り道':'')+'ベスト '+(SAVE.rkBest[R.board]).toLocaleString()+'km でランキングに参加中';return;}
   $('rkSt').textContent='ランキングに登録中…';
   try{const d=await rkApi(null,{pid:SAVE.pid,name:SAVE.name,board:R.board,km:R.km,goal:R.goal,coins:R.coins,outfit:R.outfit,rid:R.rid});
     if(!d||!d.ok)throw 0;R.sent=true;SAVE.rkBest[R.board]=Math.max(SAVE.rkBest[R.board]||0,R.km);store();
-    $('rkSt').textContent=d.me?(R.board==='hell'?'地獄ランキング '+d.total+'人中 '+d.me.pos+'位！':R.board==='free'?'ランキング登録！':'今週 '+d.total+'人中 '+d.me.pos+'位！'):'ランキングに登録したよ';}
+    $('rkSt').textContent=d.me?(R.board==='hell'?'地獄ランキング '+d.total+'人中 '+d.me.pos+'位！':R.board==='return'?'🌙帰り道ランキング '+d.total+'人中 '+d.me.pos+'位！':R.board==='free'?'ランキング登録！':'今週 '+d.total+'人中 '+d.me.pos+'位！'):'ランキングに登録したよ';}
   catch(e){$('rkSt').textContent='登録できなかった…通信を確認してね';}
 }
 function saveName(v){v=String(v||'').replace(/[\r\n\t]/g,' ').trim().slice(0,12);if(!v){toast('名前を入れてね');return false;}SAVE.name=v;store();toast(v+' で登録するよ');return true;}
@@ -2236,8 +2247,8 @@ $('bCtClose').addEventListener('click',()=>{SAVE.ctHide=SAVE.ctHide||{};SAVE.ctH
 // (ランキングをぜんぶ見るボタンは結果ポップアップから外した)
 async function rkLoad(){
   for(const t of document.querySelectorAll('.rtab'))t.classList.toggle('on',t.dataset.b===rkBoard);
-  const board=rkBoard==='week'?'week-'+weekId():rkBoard==='hell'?'hell':'all',fin=false,live=board==='all'&&!ctOver()&&!CONTEST.off;
-  $('rkSub').textContent=rkBoard==='week'?weekLabel(weekId())+'〜 の今週のランキング（月曜0時に切り替わり）':rkBoard==='hell'?'地獄のマグマ界に入ってから進んだ距離（地獄スタートも延長戦も）':live?'5位まで '+CONTEST.prize+'！ 12/11 23:59 しめきり（地獄ランキングは別）':'今までのすべての記録（地獄ランキングは別）';
+  const board=rkBoard==='week'?'week-'+weekId():rkBoard==='hell'?'hell':rkBoard==='return'?'return':'all',fin=false,live=board==='all'&&!ctOver()&&!CONTEST.off;
+  $('rkSub').textContent=rkBoard==='return'?'オーロラから夜の梅田への帰り道の記録（✦はおかえり達成）':rkBoard==='week'?weekLabel(weekId())+'〜 の今週のランキング（月曜0時に切り替わり）':rkBoard==='hell'?'地獄のマグマ界に入ってから進んだ距離（地獄スタートも延長戦も）':live?'5位まで '+CONTEST.prize+'！ 12/11 23:59 しめきり（地獄ランキングは別）':'今までのすべての記録（地獄ランキングは別）';
   $('rkMe').textContent='';const L=$('rkList');
   if(!RANK_URL){L.innerHTML='<div class="rk-msg">ランキングは準備中です</div>';return;}
   L.innerHTML='<div class="rk-msg">読み込み中…</div>';const key=board;rkLoad.k=key;
@@ -2467,7 +2478,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261217165500';
+const BUILD='20261217171000';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
@@ -2487,7 +2498,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdat
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{});}catch(e){}
 // ===== ループ =====
 showTitle();
-if(DEBUG_RETURN)window.__pps={get G(){return G;},get state(){return state;},SAVE,SHOP_RETURN,RETURN_CARDS,RETURN_WARPS,startGame,showTitle};
+if(DEBUG_RETURN)window.__pps={get G(){return G;},get state(){return state;},SAVE,SHOP_RETURN,RETURN_CARDS,RETURN_WARPS,startGame,showTitle,endGame,showGoalRes,startReturnGoal,startReality};
 if(!SAVE.name&&!SAVE.nameSkipped)show('first'); // 初回は名前登録から
 $('firstOk').addEventListener('click',()=>{AU.init();if(saveName($('firstIn').value))showTitle();});
 $('firstSkip').addEventListener('click',()=>{AU.init();SAVE.nameSkipped=1;store();showTitle();});
@@ -2496,6 +2507,7 @@ function bgmTarget(){
   if(state==='title'||state==='closet'||state==='result')return 0.7;
   if(state==='dying')return 0.12;
   if(G&&(G.cutin>0||G.fever>0||state==='goal'))return 0; // フィーバー中はサビ、ゴールはオーロラ
+  if(G&&G.reality&&state==='play')return 0.7; // 地獄の現実は地獄の曲
   if(G&&G.return&&(state==='play'||state==='ready'))return 0; // 帰り道は専用シンセBGM（実曲は止める）
   return 0.7; // プレイ中もタイトルと同じ音量（フィーバーのサビで急に大きく感じないように）
 }

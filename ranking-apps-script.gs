@@ -18,10 +18,10 @@ function json_(o) {
 }
 
 function validBoard_(b) {
-  return b === 'all' || b === 'free' || b === 'hell' || /^week-\d{1,6}$/.test(b);
+  return b === 'all' || b === 'free' || b === 'hell' || b === 'return' || /^week-\d{1,6}$/.test(b);
 }
 
-// board: 'all'（総合：地獄以外の全部の記録）, 'week-番号'（今週）, 'hell'（地獄専用：地獄に入ってからの距離）
+// board: 'all'（総合：地獄・帰り道以外の全部の記録）, 'week-番号'（今週）, 'hell'（地獄専用）, 'return'（帰り道「おかえり、梅田」専用）
 // until（ミリ秒）を渡すと、その時刻までの記録だけで順位を出す（賞レースの締切時点の結果）
 function ranking_(board, pid, until) {
   const rows = sheet_().getDataRange().getValues().slice(1);
@@ -31,7 +31,7 @@ function ranking_(board, pid, until) {
     if (until) { const t = r[0] instanceof Date ? r[0].getTime() : new Date(String(r[0])).getTime(); if (t > until) return; }
     names[id] = String(r[2]);                      // 名前は最新のものを使う
     const bd = String(r[3]);
-    if (board === 'all' ? bd === 'hell' : bd !== board) return;   // 総合には地獄ランキングを入れない
+    if (board === 'all' ? (bd === 'hell' || bd === 'return') : bd !== board) return;   // 総合には地獄・帰り道ランキングを入れない
     const km = Number(r[4]) || 0;
     if (!best[id] || km > best[id].km) {
       best[id] = { km: km, goal: r[5] === true || String(r[5]).toUpperCase() === 'TRUE', outfit: String(r[7] || '') };
