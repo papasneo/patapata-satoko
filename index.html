@@ -526,7 +526,7 @@ SAVE.ret=Object.assign({owned:{},eq:{wing:'r_moon',outfit:'r_night_pajama',acc:[
 SAVE.ret.owned=Object.assign({'wing:r_moon':1,'outfit:r_night_pajama':1},SAVE.ret.owned||{});
 SAVE.ret.eq=Object.assign({wing:'r_moon',outfit:'r_night_pajama',acc:[]},SAVE.ret.eq||{});
 SAVE.ret.lv=SAVE.ret.lv||{};SAVE.ret.cards=SAVE.ret.cards||{};SAVE.ret.cardSet=SAVE.ret.cardSet||[];SAVE.ret.warp=SAVE.ret.warp||{};
-if((SAVE.best||0)>=GOAL_KM)SAVE.returnOpen=1; // 既にゴール済みの人は解放済み
+if((SAVE.best||0)>=GOAL_KM||(SAVE.weekBest||0)>=GOAL_KM||(SAVE.hellBest||0)>0||Math.max(0,...Object.entries(SAVE.rkBest||{}).filter(([b])=>b!=='hell').map(([,v])=>v||0))>=GOAL_KM)SAVE.returnOpen=1; // 既にゴール済みの人は解放済み（ベスト表示がずれている端末も救う）
 const returnUnlocked=()=>!!SAVE.returnOpen||DEBUG_RETURN;
 // ===== きせかえ =====
 const SHOP={
@@ -874,7 +874,8 @@ function startReturnGoal(){G.sky=0;G.hw=0;G.enemies=[];G.bullets=[];
   const base=GOAL_PX+W+160;
   for(let i=0;i<24;i++)G.items.push({type:'coin',wx:base+i*30,y:H*0.42+Math.sin(i*0.5)*70,taken:false});}
 function startGoal(){G.sky=0;G.hw=0;G.enemies=[];G.bullets=[];
-  if(!SAVE.returnOpen){SAVE.returnOpen=1;store();setTimeout(()=>toast('🌙 帰り道「おかえり、梅田」が解放されたよ！'),1500);}
+  if(!G.debug&&GOAL_KM>(SAVE.best||0))SAVE.best=GOAL_KM; // ゴール時点でベストに記録
+  if(!SAVE.returnOpen){SAVE.returnOpen=1;store();setTimeout(()=>toast('🌙 帰り道「おかえり、梅田」が解放されたよ！'),1500);}else store();
   AU.stopChorus(0.5);state='goal';G.goalDone=true;G.goalT=0;G.fever=0;G.cutin=0;
   G.prevArea=G.area;G.area=5;G.areaFade=0;
   AU.setMode('aurora');sfx('goal');playVid('aurora');say('きれい…！天才じゃん！',3.6);
@@ -2200,6 +2201,7 @@ async function rkLoad(){
     if(!d.top.length){L.innerHTML='<div class="rk-msg">まだ誰も登録していません。<br>一番乗りのチャンス！</div>';return;}
     const pzOn=live;
     L.innerHTML=d.top.map(x=>'<div class="rk-row'+(x.me?' me':'')+(pzOn&&x.pos<=CONTEST.top?' prize':'')+'"><span class="p">'+escH(x.pos)+'</span><span class="n">'+escH(x.name)+(x.goal?' ✦':'')+'</span><span class="k">'+Number(x.km).toLocaleString()+'km</span>'+(pzOn?pzHtml(x):'')+'</div>').join('');
+    if(board==='all'&&d.me&&Number(d.me.km)>(SAVE.best||0)){SAVE.best=Number(d.me.km);if(SAVE.best>=GOAL_KM)SAVE.returnOpen=1;store();try{refreshTitle();}catch(e){}} // サーバ記録でベスト表示と帰り道解放を直す
     $('rkMe').textContent=d.me?('あなたは '+d.total+'人中 '+d.me.pos+'位（'+d.me.km.toLocaleString()+'km）'):('参加 '+d.total+'人'+(SAVE.name?'':'　名前を入れて遊ぶと載るよ'));}
   catch(e){if(rkLoad.k===key)L.innerHTML='<div class="rk-msg">ランキングに接続できませんでした。<br>通信を確認してもう一度開いてね</div>';}
 }
@@ -2421,7 +2423,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261217132000';
+const BUILD='20261217133500';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
