@@ -490,7 +490,7 @@ const RETURN_AREAS=[
 function rAreaIdx(km){if(km>=GOAL_KM)return 5;let a=0;for(let i=0;i<6;i++)if(km>=RETURN_AREAS[i].km)a=i;return a;}
 // 帰り道の正式背景（チャッピー製・区間ごと）
 // 帰り道の難化パラメータ（ガチ勢向け。地獄ほどではない）
-const RET_DIFF={sleepRate:2.1,sleepAreaMul:0.16,coffeeHeal:20,sleepCloud:30};
+const RET_DIFF={sleepRate:2.1,sleepAreaMul:0.16,coffeeHeal:12,sleepCloud:30};
 const COFFEE=[null,{name:'覚醒',t:9},{name:'バキバキ',t:9},{name:'飲みすぎ',t:8}]; // コーヒー段階（時間で1段階ずつ抜ける）
 const RETURN_BG=['bg_return_aurora','bg_return_finland','bg_return_siberia','bg_return_clouds','bg_return_kanku','bg_return_umeda_night'];
 const RET_PARAMS=new URLSearchParams(location.search);
@@ -628,7 +628,7 @@ const ITEM_BUFF={
   'wing:r_moon':[['grav',0.05]],'wing:r_shooting':[['hit',1.2]],'wing:r_aurora':[['gustV',0.15],['gustH',0.15]],'wing:r_firework':[['grav',0.03],['sleepResist',0.15]],
   'outfit:r_night_pajama':[['sleepResist',0.12]],'outfit:r_souvenir_knit':[['auraFreq',0.12]],'outfit:r_umeda_dress':[['eventFreq',0.1]],'outfit:r_okaeri_live':[['feverT',2]],
   'acc:r_moon_pin':[['startInv',250]],'acc:r_star_pendant':[['magnet',8]],'acc:r_coffee_earring':[['coffeeT',2]],'acc:r_ferris_brooch':[['gap',4]],'acc:r_souvenir_bag':[['revive',0.5]],
-  'acc:r_alarm':[['sleepResist',0.25]],'acc:r_coffeebean':[['coffeeHeal',10],['jitterResist',0.5]],'acc:r_shield':[['shieldGuard',1]]};
+  'acc:r_alarm':[['sleepResist',0.25]],'acc:r_coffeebean':[['coffeeHeal',6],['jitterResist',0.5]],'acc:r_shield':[['shieldGuard',1]]};
 const mirrorCD=()=>Math.max(6,34-5*bf('mirror'));
 const ITEM_MAX=5;
 const CARDS=[
@@ -2472,7 +2472,7 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // ===== 更新チェック（起動時と、アプリに戻ってきたとき） =====
-const BUILD='20261217232000';
+const BUILD='20261217232500';
 let updReady=false;
 function syncUpd(){$('updBtn').style.display=updReady&&state==='title'?'block':'none';}
 async function checkUpdate(){
